@@ -114,6 +114,30 @@ const H = {
   "app:onboarded": async () => { store.load().onboarded = true; store.save(); },
   "app:openData": async () => shell.openPath(paths.base()),
 
+  "skin:get": async (id) => {
+    const acc = store.load().accounts.find(x => x.id === id);
+    if (!acc) return null;
+    try {
+      const prof = await getJson(`https://sessionserver.mojang.com/session/minecraft/profile/${acc.id}`);
+      const tex = JSON.parse(Buffer.from(prof.properties.find(p => p.name === "textures").value, "base64").toString());
+      const skin = tex.textures && tex.textures.SKIN;
+      if (!skin) return { name: acc.name, data: null, slim: false };
+      const r = await fetch(skin.url);
+      const buf = Buffer.from(await r.arrayBuffer());
+      return { name: acc.name, data: "data:image/png;base64," + buf.toString("base64"), slim: !!(skin.metadata && skin.metadata.model === "slim") };
+    } catch (e) { log("skin: " + e.message); return { name: acc.name, data: null, slim: false }; }
+  },
+  "news:get": async () => {
+    try {
+      let repo = "";
+      try { repo = require("../app-config.json").repo || ""; } catch {}
+      if (!repo) return [];
+      const rel = await getJson(`https://api.github.com/repos/${repo}/releases?per_page=3`);
+      return rel.map(r => ({ title: r.name || r.tag_name, date: r.published_at, body: (r.body || "").slice(0, 160) }));
+    } catch { return []; }
+  },
+  "app:openLogs": async () => shell.openPath(paths.logs()),
+
   launch: async (a, sender) => launch(a.profileId, sender),
   "history:list": async () => store.load().history
 };

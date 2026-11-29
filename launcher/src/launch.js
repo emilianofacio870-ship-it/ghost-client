@@ -1,4 +1,5 @@
 const fs = require("fs");
+const path = require("path");
 const { Client } = require("minecraft-launcher-core");
 const { paths, getJson, log } = require("./util");
 const store = require("./store");
@@ -57,6 +58,7 @@ async function launch(profileId, sender) {
     entry.end = Date.now(); entry.code = code; store.save();
     if (code !== 0) {
       log(`Juego cerrado con código ${code} (${p.name})`);
+      try { fs.rmSync(path.join(p.dir, ".fabric", "remappedJars"), { recursive: true, force: true }); } catch {}
       send(`⚠ El juego cerró con error (código ${code}). Prueba desactivar mods recientes.`);
     } else send("Listo para jugar");
     sender.send("status", { text: code !== 0 ? "El juego cerró con error" : "Listo para jugar", pct: 0 });

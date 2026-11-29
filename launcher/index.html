@@ -1,292 +1,393 @@
-
 <!doctype html>
-<html><head><meta charset="utf-8"><title>Ghost Launcher</title>
+<html lang="es"><head><meta charset="utf-8"><title>Ghost Client</title>
 <style>
-:root{--bg:#07070f;--panel:#12121f;--line:#26264a;--acc:#8b5cf6;--acc2:#a78bfa;--dim:#9a9ab5;--r:14px}
+:root{--bg:#06060d;--panel:#0f0f1ecc;--card:#14142a;--line:#ffffff14;--acc:#8b5cf6;--acc2:#a78bfa;--dim:#9a9ab5}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,"Segoe UI",sans-serif;background:var(--bg);color:#fff;display:flex;height:100vh;overflow:hidden}
-nav{width:210px;background:var(--panel);padding:18px 12px;display:flex;flex-direction:column;gap:6px;border-right:1px solid var(--line)}
-nav h1{font-size:15px;letter-spacing:3px;color:var(--acc2);margin:2px 0 14px 8px}
-nav button.tab{background:none;border:0;color:var(--dim);text-align:left;padding:11px 14px;border-radius:10px;cursor:pointer;font-size:14px;transition:.15s}
-nav button.tab:hover{background:#1c1c34;color:#fff}
-nav button.tab.on{background:var(--acc);color:#fff}
-main{flex:1;padding:26px 30px 100px;overflow:auto}
-h2{margin:0 0 18px;font-size:22px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:14px}
-select,input[type=text],input[type=number]{background:var(--bg);color:#fff;border:1px solid var(--line);border-radius:9px;padding:9px 10px;font-size:13px;outline:none}
+body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:#fff;display:flex;height:100vh;overflow:hidden;user-select:none}
+.hide{display:none!important}
+#side{width:92px;background:#0b0b17;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:4px;z-index:3}
+#side .logo{width:46px;height:46px;margin-bottom:14px}
+.nav{width:76px;background:none;border:0;color:var(--dim);padding:10px 0;border-radius:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;transition:.18s}
+.nav span{font-size:20px}.nav:hover{background:#1a1a33;color:#fff}.nav.on{background:linear-gradient(180deg,#8b5cf6,#6d3fe0);color:#fff;box-shadow:0 6px 20px #8b5cf655}
+#main{flex:1;display:flex;flex-direction:column;min-width:0;background:radial-gradient(circle at 70% 15%,#2b1659,#07070f 62%) center/cover}
+#top{height:64px;display:flex;align-items:center;gap:16px;padding:0 26px;background:#06060dcc;border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+#top h2{margin:0;font-size:20px;letter-spacing:1px}.sp{flex:1}
+#pill{display:flex;align-items:center;gap:10px;background:#ffffff0d;border:1px solid var(--line);border-radius:99px;padding:8px 16px;min-width:260px;font-size:12px}
+#pillDot{width:8px;height:8px;border-radius:50%;background:#22c55e}
+.pbar{flex:1;height:4px;background:#ffffff18;border-radius:4px;overflow:hidden;min-width:60px}.pbar i{display:block;height:100%;width:0;background:var(--acc);transition:.25s}
+#pages{flex:1;overflow:auto;padding:26px 30px}
+h2.ht{margin:0 0 16px}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:600;font-size:13px;cursor:pointer;transition:.15s}
+.btn:hover{filter:brightness(1.18)}.btn.g{background:#ffffff14}.btn.r{background:#7f1d3a}.btn:disabled{opacity:.5;cursor:default}
+select,input[type=text],input[type=number]{background:#07070f;color:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px;outline:none;width:100%}
 select:focus,input:focus{border-color:var(--acc)}
-label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--dim)}
-.btn{background:var(--acc);color:#fff;border:0;border-radius:9px;padding:9px 16px;cursor:pointer;font-weight:600;font-size:13px;transition:.15s}
-.btn:hover{filter:brightness(1.15)}.btn.ghost{background:#1c1c34}.btn.red{background:#7f1d3a}
-.btn.big{padding:16px 54px;font-size:18px;letter-spacing:2px}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
-.mod{display:flex;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
-.mod img{width:54px;height:54px;border-radius:10px;background:var(--bg);flex:none}
-.mod p{margin:3px 0 8px;color:var(--dim);font-size:12px}
-.tag{font-size:11px;color:var(--acc2)}
-#log{background:#000;border-radius:10px;padding:10px;height:230px;overflow:auto;font:12px monospace;color:var(--acc2);white-space:pre-wrap}
-.hide{display:none}
-.item{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.off{opacity:.45}
-.pill{background:#1c1c34;border-radius:99px;padding:3px 10px;font-size:11px;color:var(--acc2)}
+label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--dim)}
+label.chk{flex-direction:row;align-items:center;gap:8px;color:#fff;font-size:13px}
+.glass{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;backdrop-filter:blur(10px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.lbl{font-size:11px;letter-spacing:2px;color:var(--acc2);margin:14px 0 8px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.pill2{background:#ffffff14;border-radius:99px;padding:3px 10px;font-size:11px;color:var(--acc2)}
+.dim{color:var(--dim);font-size:12px}
+/* HOME */
+.home{display:grid;grid-template-columns:380px 1fr 290px;gap:24px;height:100%;min-height:560px}
+.hello .small{font-size:11px;letter-spacing:4px;color:var(--acc2)}.hello h1{margin:4px 0 16px;font-size:38px;letter-spacing:1px}
+.seg{display:flex;background:#07070f;border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;background:none;border:0;color:var(--dim);padding:9px;border-radius:9px;cursor:pointer;font-size:12px;font-weight:600}.seg button.on{background:var(--acc);color:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{background:#ffffff0f;border:1px solid var(--line);color:#fff;border-radius:9px;padding:7px 11px;font-size:12px;cursor:pointer}
+.chips button.on{background:var(--acc);border-color:var(--acc)}
+input[type=range]{padding:0;accent-color:var(--acc)}
+.play{margin-top:18px;width:100%;padding:20px;font-size:24px;font-weight:800;letter-spacing:6px;border:0;border-radius:16px;color:#fff;cursor:pointer;background:linear-gradient(135deg,#8b5cf6,#6d3fe0);box-shadow:0 12px 40px #8b5cf666;transition:.2s}
+.play:hover{transform:translateY(-2px);filter:brightness(1.12)}.play:disabled{opacity:.6;transform:none}
+.hint{margin-top:10px;color:var(--dim);font-size:12px;text-align:center}
+.hc{display:flex;align-items:center;justify-content:center}
+.hr .nw{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}.nw b{display:block;font-size:13px}.nw span{font-size:12px;color:var(--dim)}
+@media(max-width:1180px){.home{grid-template-columns:360px 1fr}.hr{display:none}}
+/* 3D */
+.host{width:340px;height:440px;cursor:grab;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 20px 30px #000a)}.host.big{width:100%;height:460px}
+.scene{perspective:900px;width:0;height:0}.rot{position:relative;width:0;height:0;transform-style:preserve-3d}
+.b{position:absolute;left:0;top:0;transform-style:preserve-3d}
+.f{position:absolute;left:0;top:0;image-rendering:pixelated;background-size:100% 100%;backface-visibility:hidden}
+.cape{position:absolute;left:50%;top:0;image-rendering:auto;backface-visibility:hidden;border-radius:2px}
+/* cosméticos */
+.two{display:grid;grid-template-columns:minmax(320px,1fr) 1.2fr;gap:24px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.cc{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;text-align:center;transition:.15s}
+.cc:hover{border-color:var(--acc2)}.cc.on{border-color:var(--acc);box-shadow:0 0 24px #8b5cf655}.cc.off{opacity:.45;cursor:default}
+.cc canvas{width:80px;height:128px;border-radius:8px;background:#07070f}.cc b{display:block;margin-top:8px;font-size:13px}.cc span{font-size:11px;color:var(--dim)}
+/* mods */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.mod{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.mod img{width:54px;height:54px;border-radius:12px;background:#07070f;flex:none}.mod p{margin:3px 0 8px;color:var(--dim);font-size:12px}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+#con{background:#000;border-radius:12px;padding:12px;height:calc(100vh - 220px);overflow:auto;font:12px Consolas,monospace;color:#c4b5fd;white-space:pre-wrap;user-select:text}
 table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:9px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--dim);font-weight:500}
-#toast{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:9}
-.t{background:var(--panel);border:1px solid var(--acc);border-radius:10px;padding:10px 14px;font-size:12px;min-width:240px}
-.bar{height:4px;background:var(--line);border-radius:4px;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);width:0;transition:.2s}
-#bar{position:fixed;left:210px;right:0;bottom:0;height:70px;background:var(--panel);border-top:1px solid var(--line);display:flex;align-items:center;gap:18px;padding:0 24px;z-index:5}
-#bar .btn.big{padding:13px 44px;font-size:16px}#bar .btn:disabled{opacity:.5;cursor:default}
-#welcome{position:fixed;inset:0;background:radial-gradient(circle at 50% 30%,#1b1236,#07070f 65%);z-index:20;display:flex;align-items:center;justify-content:center}
-#welcome.hide{display:none}
-#welcome .box{width:520px;text-align:center}
-#welcome h1{font-size:34px;letter-spacing:6px;margin:0 0 10px;color:#fff}
-#welcome p{color:var(--dim);line-height:1.5}
+#toast{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:50}
+.t{background:#14142a;border:1px solid var(--acc);border-radius:12px;padding:10px 14px;font-size:12px;min-width:240px}
+.t .pbar{margin-top:6px}
+#updBanner{position:fixed;top:76px;right:22px;z-index:40}
+#welcome{position:fixed;inset:0;background:radial-gradient(circle at 50% 30%,#1b1236,#06060d 65%);z-index:60;display:flex;align-items:center;justify-content:center}
+#welcome .box{width:540px;text-align:center}#welcome h1{font-size:34px;letter-spacing:6px;margin:0 0 10px}#welcome p{color:var(--dim);line-height:1.5}
 .dots{display:flex;gap:8px;justify-content:center;margin-top:28px}.dot{width:30px;height:4px;border-radius:4px;background:var(--line)}
-#updBanner{position:fixed;top:14px;right:18px;z-index:30}
+.swatch{width:70px;height:44px;border-radius:10px;border:2px solid var(--line);cursor:pointer}
 </style></head><body>
-<nav>
- <h1>GHOST CLIENT</h1>
- <label style="margin:0 6px 10px">Perfil activo<select id="curProfile"></select></label>
- <button class="tab on" data-t="play">Jugar</button>
- <button class="tab" data-t="profiles">Perfiles</button>
- <button class="tab" data-t="mods">Mods</button>
- <button class="tab" data-t="accounts">Cuentas</button>
- <button class="tab" data-t="history">Historial</button>
- <button class="tab" data-t="settings">Ajustes</button>
- <div id="accLabel" style="margin-top:auto;font-size:12px;color:var(--dim);padding:8px">Sin cuenta</div>
-</nav>
-<main>
-<section id="play"><h2>Jugar</h2>
- <div class="card"><div class="row" style="justify-content:space-between;align-items:center">
-  <div><div id="pInfo" style="font-size:18px;font-weight:600"></div><div id="pSub" style="color:var(--dim);font-size:13px;margin-top:4px"></div></div>
-  <button class="btn big" id="playBtn">JUGAR</button></div></div>
- <div id="log"></div></section>
 
-<section id="profiles" class="hide"><h2>Perfiles</h2>
- <div class="card"><div class="row">
-  <label>Nombre<input type="text" id="pf-name"></label>
-  <label>Versión<select id="pf-version"></select></label>
+<div id="side">
+ <svg class="logo" viewBox="0 0 100 100"><path d="M20 90V45a30 30 0 0 1 60 0v45l-10-9-10 9-10-9-10 9-10-9z" fill="#8b5cf6"/><ellipse cx="40" cy="45" rx="5" ry="7" fill="#0b0b17"/><ellipse cx="60" cy="45" rx="5" ry="7" fill="#0b0b17"/></svg>
+ <button class="nav on" data-p="home"><span>🏠</span>Inicio</button>
+ <button class="nav" data-p="player"><span>👻</span>Perfil</button>
+ <button class="nav" data-p="mods"><span>🧩</span>Mods</button>
+ <button class="nav" data-p="installs"><span>🗂️</span>Perfiles</button>
+ <button class="nav" data-p="downloads"><span>⬇️</span>Descargas</button>
+ <button class="nav" data-p="console"><span>🖥️</span>Consola</button>
+ <button class="nav" data-p="accounts" style="margin-top:auto"><span>🔑</span>Cuentas</button>
+ <button class="nav" data-p="settings"><span>⚙️</span>Ajustes</button>
+</div>
+
+<div id="main">
+<header id="top"><h2 id="title">Inicio</h2><div class="sp"></div>
+ <div id="pill"><i id="pillDot"></i><span id="pillText">Listo para jugar</span><div class="pbar"><i id="pillBar"></i></div></div>
+ <button class="btn hide" id="topPlay">JUGAR</button></header>
+<div id="pages">
+
+<section class="page" id="pg-home"><div class="home">
+ <div class="hl">
+  <div class="hello"><div class="small">BIENVENIDO</div><h1 id="hName">Jugador</h1></div>
+  <div class="glass">
+   <div class="row2" style="margin-top:0"><label>Cuenta<select id="h-acc"></select></label><label>Perfil<select id="h-prof"></select></label></div>
+   <div class="lbl">TIPO DE INSTALACIÓN</div>
+   <div class="seg" id="h-loader"><button data-l="fabric">Fabric</button><button data-l="forge">Forge</button><button data-l="neoforge">NeoForge</button><button data-l="vanilla">Vanilla</button></div>
+   <div class="lbl">VERSIÓN DE MINECRAFT</div><div class="chips" id="h-vers"></div>
+   <div class="row2"><label>Todas las versiones<select id="h-ver"></select></label><label>RAM: <b id="h-ramv" style="color:#fff"></b><input type="range" id="h-ram" min="1" max="16"></label></div>
+  </div>
+  <button class="play" id="playBtn">JUGAR</button>
+  <div class="hint" id="h-hint"></div>
+ </div>
+ <div class="hc"><div class="host" id="pl-home"></div></div>
+ <div class="hr"><div class="lbl" style="margin-top:0">NOVEDADES</div><div id="news"></div></div>
+</div></section>
+
+<section class="page hide" id="pg-player"><div class="two">
+ <div class="glass" style="text-align:center"><div class="host big" id="pl-big"></div>
+  <div class="row" style="justify-content:center"><label class="chk"><input type="checkbox" id="c-rot" checked> Rotar</label><label class="chk"><input type="checkbox" id="c-anim" checked> Animaciones</label></div>
+  <div class="dim" style="margin-top:10px">Arrastra para girar el personaje</div></div>
+ <div><h2 class="ht" id="pName">Jugador</h2><div class="dim" id="pAcc" style="margin-top:-10px;margin-bottom:16px"></div>
+  <div class="lbl" style="margin-top:0">GHOST COSMETICS · CAPAS</div><div class="cgrid" id="cosm"></div>
+  <p class="dim" style="margin-top:16px">La vista previa funciona aquí. La capa dentro del juego y su visibilidad para otros jugadores llegan en una próxima actualización.</p></div>
+</div></section>
+
+<section class="page hide" id="pg-mods"><div class="tabs"><button class="btn" id="tb-explore">Explorar Modrinth</button><button class="btn g" id="tb-inst">Instalados</button></div>
+ <div id="mp-explore"><div class="card"><div class="row"><label style="flex:1">Buscar<input type="text" id="q" placeholder="sodium, iris, jade..."></label>
+  <label>Categoría<select id="cat"><option value="">Todas</option><option>adventure</option><option>decoration</option><option>equipment</option><option>game-mechanics</option><option>library</option><option>magic</option><option>management</option><option>minigame</option><option>mobs</option><option>optimization</option><option>social</option><option>storage</option><option>technology</option><option>transportation</option><option>utility</option><option>worldgen</option></select></label>
+  <button class="btn" id="searchBtn">Buscar</button></div><div class="dim" id="modCtx" style="margin-top:8px"></div></div>
+  <div class="grid" id="results"></div><div class="row" style="margin:12px 0"><button class="btn g hide" id="moreBtn">Más resultados</button></div></div>
+ <div id="mp-inst" class="hide"><div class="row" style="margin-bottom:12px"><button class="btn g" id="chkBtn">Buscar actualizaciones</button><button class="btn hide" id="updBtn">Actualizar todo</button><button class="btn g" id="impBtn">Importar .jar</button></div><div id="installed"></div></div>
+</section>
+
+<section class="page hide" id="pg-installs"><div class="card"><div class="row">
+  <label>Nombre<input type="text" id="pf-name"></label><label>Versión<select id="pf-version"></select></label>
   <label>Loader<select id="pf-loader"><option>vanilla</option><option>fabric</option><option>forge</option><option>neoforge</option></select></label>
   <label>RAM (GB)<input type="number" id="pf-ram" min="1" max="64" style="width:80px"></label>
-  <label>Ancho<input type="number" id="pf-w" style="width:85px"></label>
-  <label>Alto<input type="number" id="pf-h" style="width:85px"></label>
-  <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="pf-fs"> Pantalla completa</label>
-  <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="pf-gc" checked> Ghost Client (mod)</label></div>
-  <div class="row" style="margin-top:12px">
-  <label style="flex:1">Ruta de Java (vacío = automático)<input type="text" id="pf-java"></label>
-  <label style="flex:1">Argumentos JVM<input type="text" id="pf-jvm" placeholder="-XX:+UseG1GC"></label></div>
-  <div class="row" style="margin-top:14px"><button class="btn" id="pf-save">Guardar</button><button class="btn ghost" id="pf-new">Nuevo perfil</button></div></div>
- <div class="row" style="margin-bottom:12px"><button class="btn ghost" id="pf-import">Importar pack</button></div>
+  <label>Ancho<input type="number" id="pf-w" style="width:85px"></label><label>Alto<input type="number" id="pf-h" style="width:85px"></label>
+  <label class="chk"><input type="checkbox" id="pf-fs"> Pantalla completa</label><label class="chk"><input type="checkbox" id="pf-gc" checked> Ghost Client (mod)</label></div>
+  <div class="row" style="margin-top:12px"><label style="flex:1">Ruta de Java (vacío = automático)<input type="text" id="pf-java"></label><label style="flex:1">Argumentos JVM<input type="text" id="pf-jvm" placeholder="-XX:+UseG1GC"></label></div>
+  <div class="row" style="margin-top:14px"><button class="btn" id="pf-save">Guardar</button><button class="btn g" id="pf-new">Nuevo perfil</button><button class="btn g" id="pf-import">Importar pack</button></div></div>
  <div id="profileList"></div></section>
 
-<section id="mods" class="hide"><h2>Mods</h2>
- <div class="card"><div class="row">
-  <label style="flex:1">Buscar en Modrinth<input type="text" id="q" placeholder="sodium, iris, jade..."></label>
-  <label>Categoría<select id="cat"><option value="">Todas</option><option>adventure</option><option>decoration</option><option>equipment</option><option>game-mechanics</option><option>library</option><option>magic</option><option>management</option><option>minigame</option><option>mobs</option><option>optimization</option><option>social</option><option>storage</option><option>technology</option><option>transportation</option><option>utility</option><option>worldgen</option></select></label>
-  <button class="btn" id="searchBtn">Buscar</button></div>
-  <div id="modCtx" style="font-size:12px;color:var(--dim);margin-top:8px"></div></div>
- <div class="grid" id="results"></div>
- <div class="row" style="margin:12px 0"><button class="btn ghost hide" id="moreBtn">Más resultados</button></div>
- <h2 style="margin-top:26px">Instalados</h2>
- <div class="row" style="margin-bottom:12px">
-  <button class="btn ghost" id="chkBtn">Buscar actualizaciones</button>
-  <button class="btn hide" id="updBtn">Actualizar todo</button>
-  <button class="btn ghost" id="impBtn">Importar .jar</button></div>
- <div id="installed"></div></section>
+<section class="page hide" id="pg-downloads">
+ <div class="card"><div class="lbl" style="margin-top:0">AHORA</div><div id="dlNow">Sin descargas en curso</div><div class="pbar" style="height:8px;margin-top:10px"><i id="dlBar"></i></div></div>
+ <div class="two"><div class="card"><div class="lbl" style="margin-top:0">HISTORIAL</div><div id="dlHist" class="dim"></div></div>
+ <div class="card"><div class="lbl" style="margin-top:0">ERRORES</div><div id="dlErr" class="dim"></div></div></div>
+ <div class="card"><div class="lbl" style="margin-top:0">PARTIDAS</div><table id="histTable"></table></div></section>
 
-<section id="accounts" class="hide"><h2>Cuentas</h2>
- <div class="row" style="margin-bottom:12px"><button class="btn" id="addAcc">Agregar cuenta Microsoft</button></div>
- <div id="accList"></div></section>
+<section class="page hide" id="pg-console"><div class="row" style="margin-bottom:12px"><button class="btn g" id="conCopy">Copiar</button><button class="btn g" id="conClear">Limpiar</button><button class="btn g" id="conLogs">Abrir carpeta de logs</button></div><div id="con"></div></section>
 
-<section id="history" class="hide"><h2>Historial de partidas</h2><div class="card"><table id="histTable"></table></div></section>
-<section id="settings" class="hide"><h2>Ajustes</h2><div class="card"><div id="appInfo"></div>
-  <div class="row" style="margin-top:14px"><button class="btn" id="chkUpd">Buscar actualizaciones</button><button class="btn ghost" id="openData">Abrir carpeta de datos</button></div>
-  <div id="updState" style="margin-top:12px;color:var(--dim);font-size:13px"></div></div></section>
-</main>
-<div id="bar">
- <div style="min-width:190px"><div id="barInfo" style="font-weight:600"></div><div id="barSub" style="font-size:12px;color:var(--dim)"></div></div>
- <div style="flex:1"><div id="stText" style="font-size:12px;color:var(--dim);margin-bottom:6px">Listo para jugar</div><div class="bar" style="height:6px"><i id="stBar"></i></div></div>
- <button class="btn big" id="barPlay">JUGAR</button>
-</div>
+<section class="page hide" id="pg-accounts"><div class="row" style="margin-bottom:14px"><button class="btn" id="addAcc">Agregar cuenta Microsoft</button></div><div id="accList"></div></section>
+
+<section class="page hide" id="pg-settings"><h2 class="ht">Ajustes</h2>
+ <div class="card"><div class="lbl" style="margin-top:0">FONDO</div><div class="row">
+  <div class="swatch" data-bg="0" style="background:radial-gradient(circle at 70% 20%,#2b1659,#07070f)"></div><div class="swatch" data-bg="1" style="background:linear-gradient(135deg,#0b0b1a,#3b1b78)"></div>
+  <div class="swatch" data-bg="2" style="background:radial-gradient(circle at 30% 80%,#4c1d95,#050509)"></div><div class="swatch" data-bg="3" style="background:#000"></div>
+  <label class="btn g" style="flex-direction:row;color:#fff;cursor:pointer">Subir imagen<input type="file" id="bgFile" accept="image/*" class="hide"></label></div></div>
+ <div class="card"><div id="appInfo"></div><div class="row" style="margin-top:14px"><button class="btn" id="chkUpd">Buscar actualizaciones</button><button class="btn g" id="openData">Abrir carpeta de datos</button><button class="btn g" id="showWelcome">Ver bienvenida</button></div><div id="updState" class="dim" style="margin-top:12px"></div></div></section>
+
+</div></div>
+
 <div id="updBanner" class="hide"></div>
 <div id="welcome" class="hide"><div class="box">
- <div class="ob"><h1>GHOST CLIENT</h1><p>Tu launcher de Minecraft todo en uno.<br>Java, versiones, mods y personalización: lo gestionamos por ti.</p><br><button class="btn big" id="ob-start">Comenzar</button></div>
- <div class="ob hide"><h2>Inicia sesión</h2><p>Usa la cuenta Microsoft con la que compraste Minecraft Java.</p><br>
-  <button class="btn big" id="ob-login" style="letter-spacing:0">Iniciar sesión con Microsoft</button>
-  <p id="ob-who" style="color:var(--acc2)"></p><div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="ob-next1" disabled>Siguiente</button><button class="btn ghost" id="ob-skip">Omitir por ahora</button></div></div>
+ <div class="ob"><h1>GHOST CLIENT</h1><p>Tu launcher de Minecraft todo en uno.<br>Java, versiones, mods y personalización: lo gestionamos por ti.</p><br><button class="btn" style="padding:16px 44px;font-size:16px" id="ob-start">Comenzar</button></div>
+ <div class="ob hide"><h2>Inicia sesión</h2><p>Usa la cuenta Microsoft con la que compraste Minecraft Java.</p><br><button class="btn" style="padding:14px 30px" id="ob-login">Iniciar sesión con Microsoft</button>
+  <p id="ob-who" style="color:var(--acc2)"></p><div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="ob-next1" disabled>Siguiente</button><button class="btn g" id="ob-skip">Omitir por ahora</button></div></div>
  <div class="ob hide"><h2>Elige tu versión</h2><p>Puedes cambiarla cuando quieras.</p><br>
-  <div class="row" style="justify-content:center;text-align:left"><label>Versión de Minecraft<select id="ob-version"></select></label>
-  <label>Loader<select id="ob-loader"><option value="fabric">Fabric (recomendado, incluye Ghost Client)</option><option value="vanilla">Vanilla</option><option value="forge">Forge</option><option value="neoforge">NeoForge</option></select></label>
+  <div class="row" style="justify-content:center;text-align:left"><label>Versión<select id="ob-version"></select></label>
+  <label>Loader<select id="ob-loader"><option value="fabric">Fabric (incluye Ghost Client)</option><option value="vanilla">Vanilla</option><option value="forge">Forge</option><option value="neoforge">NeoForge</option></select></label>
   <label>RAM (GB)<input type="number" id="ob-ram" min="1" max="32" style="width:80px"></label></div>
-  <p id="ob-ramhint" style="font-size:12px"></p><button class="btn" id="ob-next2">Siguiente</button></div>
- <div class="ob hide"><h1 style="font-size:28px">¡TODO LISTO!</h1><p>Presiona <b>JUGAR</b>. Descargaremos Java, el juego y Ghost Client automáticamente la primera vez.</p><br><button class="btn big" id="ob-done">Entrar</button></div>
+  <p id="ob-ramhint" class="dim"></p><button class="btn" id="ob-next2">Siguiente</button></div>
+ <div class="ob hide"><h1 style="font-size:28px">¡TODO LISTO!</h1><p>Presiona <b>JUGAR</b>. La primera vez descargamos Java, el juego y Ghost Client automáticamente.</p><br><button class="btn" style="padding:16px 44px;font-size:16px" id="ob-done">Entrar</button></div>
  <div class="dots"><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div>
 </div></div>
 <div id="toast"></div>
+
 <script>
-const $=s=>document.querySelector(s), inv=api.invoke;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],inv=api.invoke;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let S={profiles:[],active:null,versions:[]}, editing=null, offset=0, pending=[];
+const TITLES={home:'Inicio',player:'Perfil y cosméticos',mods:'Mods',installs:'Perfiles de juego',downloads:'Descargas',console:'Consola / Diagnóstico',accounts:'Cuentas',settings:'Ajustes'};
+let S={profiles:[],active:null,versions:[],accounts:[]},editing=null,offset=0,pending=[],launching=false,skinData=null;
 const cur=()=>S.profiles.find(p=>p.id===S.active);
-const log=m=>{const l=$('#log');l.textContent+=m+'\n';l.scrollTop=l.scrollHeight};
-function toast(msg,ms=3500){const d=document.createElement('div');d.className='t';d.textContent=msg;$('#toast').appendChild(d);setTimeout(()=>d.remove(),ms)}
-const safe=async(fn)=>{try{return await fn()}catch(e){toast('⚠ '+e.message.replace(/^Error invoking remote method '[^']*': Error: /,''),6000)}};
+const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+let cosm=ls('gc_cosm',{cape:'ghost',rotate:true,anim:true});
+const saveCosm=()=>localStorage.setItem('gc_cosm',JSON.stringify(cosm));
+function toast(m,ms=3500){const d=document.createElement('div');d.className='t';d.textContent=m;$('#toast').appendChild(d);setTimeout(()=>d.remove(),ms)}
+const safe=async fn=>{try{return await fn()}catch(e){toast('⚠ '+e.message.replace(/^Error invoking remote method '[^']*': Error: /,''),6000)}};
 
-api.on('log',log);
-api.on('history-changed',loadHistory);
-api.on('progress',({file,pct})=>{
-  let t=document.getElementById('pg-'+file);
-  if(!t){t=document.createElement('div');t.className='t';t.id='pg-'+file;t.innerHTML=`<div>${esc(file)}</div><div class="bar"><i></i></div>`;$('#toast').appendChild(t)}
-  t.querySelector('i').style.width=pct+'%';if(pct>=100)setTimeout(()=>t.remove(),1200);
+// ---------- navegación ----------
+function setPage(p){
+  $$('.page').forEach(e=>e.classList.toggle('hide',e.id!=='pg-'+(p==='installs'?'installs':p)));
+  $$('#side .nav').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
+  $('#title').textContent=TITLES[p];$('#topPlay').classList.toggle('hide',p==='home');
+  if(p==='mods')loadInstalled();if(p==='accounts')loadAccounts();if(p==='downloads')renderDownloads();if(p==='console')renderConsole();
+}
+$$('#side .nav').forEach(b=>b.onclick=()=>setPage(b.dataset.p));
+
+// ---------- consola / descargas ----------
+let conLines=[],dlHist=ls('gc_dl',[]),errs=[],lastKey='';
+function addLog(m){const t=new Date().toLocaleTimeString();conLines.push(`[${t}] ${m}`);if(conLines.length>1500)conLines.shift();
+  if(!$('#pg-console').classList.contains('hide')){const c=$('#con');c.textContent+=`[${t}] ${m}\n`;c.scrollTop=c.scrollHeight}
+  if(/^(⚠|Error)/.test(m)){errs.unshift({t,m});errs=errs.slice(0,30)}}
+function renderConsole(){const c=$('#con');c.textContent=conLines.join('\n');c.scrollTop=c.scrollHeight}
+$('#conCopy').onclick=()=>{navigator.clipboard.writeText(conLines.join('\n'));toast('Copiado')};
+$('#conClear').onclick=()=>{conLines=[];renderConsole()};$('#conLogs').onclick=()=>inv('app:openLogs');
+function renderDownloads(){
+  $('#dlHist').innerHTML=dlHist.map(h=>`<div style="padding:4px 0">${esc(h.t)} · ${esc(h.m)}</div>`).join('')||'Aún no hay descargas';
+  $('#dlErr').innerHTML=errs.map(h=>`<div style="padding:4px 0;color:#f87171">${esc(h.t)} · ${esc(h.m)}</div>`).join('')||'Sin errores 🎉';
+  loadHistory();
+}
+async function loadHistory(){const h=await inv('history:list');
+  $('#histTable').innerHTML='<tr><th>Fecha</th><th>Perfil</th><th>Versión</th><th>Cuenta</th><th>Duración</th><th>Estado</th></tr>'+
+  h.map(x=>`<tr><td>${new Date(x.start).toLocaleString()}</td><td>${esc(x.profile)}</td><td>${x.version} ${x.loader}</td><td>${esc(x.account)}</td><td>${x.end?Math.round((x.end-x.start)/60000)+' min':'en curso'}</td><td>${x.end?(x.code===0?'OK':'Error '+x.code):'—'}</td></tr>`).join('')}
+api.on('log',addLog);api.on('history-changed',loadHistory);
+api.on('status',({text,pct})=>{
+  const m=/(\d{1,3})%/.exec(text);if(pct==null&&m)pct=+m[1];
+  $('#pillText').textContent=text;if(pct!=null){$('#pillBar').style.width=pct+'%';$('#dlBar').style.width=pct+'%'}
+  $('#pillDot').style.background=/error|⚠/i.test(text)?'#ef4444':/ejecución/i.test(text)?'#22c55e':'#facc15';
+  $('#dlNow').textContent=text;addLog(text);
+  const key=text.replace(/\d+/g,'#');
+  if(/Descargando|Instalando|Actualizando|Ejecutando/.test(text)&&key!==lastKey){lastKey=key;dlHist.unshift({t:new Date().toLocaleTimeString(),m:text});dlHist=dlHist.slice(0,60);localStorage.setItem('gc_dl',JSON.stringify(dlHist))}
 });
+api.on('progress',({file,pct})=>{let t=document.getElementById('pg-'+file);
+  if(!t){t=document.createElement('div');t.className='t';t.id='pg-'+file;t.innerHTML=`<div>${esc(file)}</div><div class="pbar"><i></i></div>`;$('#toast').appendChild(t)}
+  t.querySelector('i').style.width=pct+'%';if(pct>=100)setTimeout(()=>t.remove(),1200)});
 
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));b.classList.add('on');
-  ['play','profiles','mods','accounts','history','settings'].forEach(id=>$('#'+id).classList.add('hide'));
-  $('#'+b.dataset.t).classList.remove('hide');
-  if(b.dataset.t==='mods')loadInstalled();
-  if(b.dataset.t==='accounts')loadAccounts();
-  if(b.dataset.t==='history')loadHistory();
-});
+// ---------- jugar ----------
+async function play(){
+  if(launching)return;
+  if(!S.accounts.length){toast('Primero inicia sesión con tu cuenta Microsoft');setPage('accounts');return}
+  launching=true;$('#playBtn').disabled=true;$('#playBtn').textContent='INICIANDO...';$('#topPlay').disabled=true;
+  try{addLog('— '+new Date().toLocaleTimeString()+' —');await inv('launch',{profileId:S.active})}
+  catch(e){const m=e.message.replace(/^Error invoking remote method '[^']*': Error: /,'');addLog('Error: '+m);$('#pillText').textContent='Error: '+m;$('#pillDot').style.background='#ef4444';toast('⚠ '+m,8000)}
+  launching=false;$('#playBtn').disabled=false;$('#playBtn').textContent='JUGAR';$('#topPlay').disabled=false;
+}
+$('#playBtn').onclick=play;$('#topPlay').onclick=play;
 
-// ---------- Perfiles ----------
+// ---------- datos ----------
 async function refresh(){
-  const r=await inv('profiles:list');S.profiles=r.profiles;S.active=r.active;
-  $('#curProfile').innerHTML=S.profiles.map(p=>`<option value="${p.id}" ${p.id===S.active?'selected':''}>${esc(p.name)}</option>`).join('');
-  const p=cur();$('#pInfo').textContent=p.name;$('#pSub').textContent=`Minecraft ${p.version} · ${p.loader} · ${p.ram} GB`;
-  $('#modCtx').textContent=p.loader==='vanilla'?'Este perfil es vanilla: elige un loader en Perfiles para usar mods.':`Filtrando por Minecraft ${p.version} · ${p.loader}`;
-  renderProfiles();updateBar();
+  const r=await inv('profiles:list');S.profiles=r.profiles;S.active=r.active;S.accounts=await inv('accounts:list');
+  renderHome();renderProfiles();
 }
-function fillForm(p){
-  editing=p?p.id:null;
-  $('#pf-name').value=p?.name||'';$('#pf-version').value=p?.version||S.versions[0];
-  $('#pf-loader').value=p?.loader||'fabric';$('#pf-ram').value=p?.ram||4;
-  $('#pf-w').value=p?.width||1280;$('#pf-h').value=p?.height||720;$('#pf-fs').checked=!!p?.fullscreen;
-  $('#pf-java').value=p?.javaPath||'';$('#pf-gc').checked=p?p.ghostClient!==false:true;$('#pf-jvm').value=p?.jvmArgs||'';
+const RECENT=['1.21.4','1.21.1','1.20.4','1.20.1','1.19.4','1.18.2','1.16.5','1.12.2','1.8.9'];
+function renderHome(){
+  const p=cur();if(!p)return;const act=S.accounts.find(a=>a.active);
+  $('#hName').textContent=act?act.name:'Jugador';
+  $('#h-acc').innerHTML=S.accounts.length?S.accounts.map(a=>`<option value="${a.id}" ${a.active?'selected':''}>${esc(a.name)}</option>`).join(''):'<option value="">Sin cuenta</option>';
+  $('#h-prof').innerHTML=S.profiles.map(x=>`<option value="${x.id}" ${x.id===S.active?'selected':''}>${esc(x.name)}</option>`).join('');
+  $$('#h-loader button').forEach(b=>b.classList.toggle('on',b.dataset.l===p.loader));
+  $('#h-vers').innerHTML=RECENT.filter(v=>S.versions.includes(v)).map(v=>`<button data-v="${v}" class="${v===p.version?'on':''}">${v}</button>`).join('');
+  $('#h-ver').innerHTML=S.versions.map(v=>`<option ${v===p.version?'selected':''}>${v}</option>`).join('');
+  $('#h-ram').value=p.ram;$('#h-ramv').textContent=p.ram+' GB';
+  const gc=p.loader==='fabric'&&p.ghostClient!==false;
+  $('#h-hint').textContent=gc?(p.version==='1.21.4'?'Ghost Client incluido en esta versión':'Ghost Client aún no está disponible para '+p.version):'Sin Ghost Client en este perfil';
+  $('#modCtx').textContent=p.loader==='vanilla'?'Este perfil es vanilla: elige un loader para usar mods.':`Filtrando por Minecraft ${p.version} · ${p.loader}`;
+  $('#pName').textContent=act?act.name:'Jugador';$('#pAcc').textContent=act?'Cuenta Microsoft conectada':'Sin cuenta conectada';
+  $('#accLabel')&&0;
 }
-function renderProfiles(){
-  $('#profileList').innerHTML=S.profiles.map(p=>`<div class="card item"><div><b>${esc(p.name)}</b> ${p.id===S.active?'<span class="pill">activo</span>':''}
-   <div style="color:var(--dim);font-size:12px;margin-top:4px">${p.version} · ${p.loader} · ${p.ram} GB</div></div>
-   <div class="row"><button class="btn ghost" data-a="edit" data-id="${p.id}">Editar</button><button class="btn ghost" data-a="dup" data-id="${p.id}">Duplicar</button>
-   <button class="btn ghost" data-a="exp" data-id="${p.id}">Exportar</button><button class="btn red" data-a="del" data-id="${p.id}">Eliminar</button></div></div>`).join('');
-}
-$('#profileList').onclick=e=>safe(async()=>{
-  const b=e.target.closest('button');if(!b)return;const id=b.dataset.id,a=b.dataset.a;
-  if(a==='edit')fillForm(S.profiles.find(p=>p.id===id));
+const patch=o=>safe(async()=>{await inv('profiles:save',{...cur(),...o});await refresh()});
+$('#h-loader').onclick=e=>{const b=e.target.closest('button');if(b)patch({loader:b.dataset.l})};
+$('#h-vers').onclick=e=>{const b=e.target.closest('button');if(b)patch({version:b.dataset.v})};
+$('#h-ver').onchange=e=>patch({version:e.target.value});
+$('#h-ram').oninput=e=>$('#h-ramv').textContent=e.target.value+' GB';$('#h-ram').onchange=e=>patch({ram:e.target.value});
+$('#h-prof').onchange=e=>safe(async()=>{await inv('profiles:select',e.target.value);await refresh()});
+$('#h-acc').onchange=e=>safe(async()=>{if(e.target.value){await inv('accounts:select',e.target.value);await refresh();loadSkin()}});
+
+// ---------- perfiles de juego ----------
+function fillForm(p){editing=p?p.id:null;$('#pf-name').value=p?.name||'';$('#pf-version').value=p?.version||S.versions[0];$('#pf-loader').value=p?.loader||'fabric';
+  $('#pf-ram').value=p?.ram||4;$('#pf-w').value=p?.width||1280;$('#pf-h').value=p?.height||720;$('#pf-fs').checked=!!p?.fullscreen;
+  $('#pf-java').value=p?.javaPath||'';$('#pf-jvm').value=p?.jvmArgs||'';$('#pf-gc').checked=p?p.ghostClient!==false:true}
+function renderProfiles(){$('#profileList').innerHTML=S.profiles.map(p=>`<div class="card item"><div><b>${esc(p.name)}</b> ${p.id===S.active?'<span class="pill2">activo</span>':''}
+ <div class="dim">${p.version} · ${p.loader} · ${p.ram} GB</div></div><div class="row"><button class="btn g" data-a="use" data-id="${p.id}">Usar</button><button class="btn g" data-a="edit" data-id="${p.id}">Editar</button>
+ <button class="btn g" data-a="dup" data-id="${p.id}">Duplicar</button><button class="btn g" data-a="exp" data-id="${p.id}">Exportar</button><button class="btn r" data-a="del" data-id="${p.id}">Eliminar</button></div></div>`).join('')}
+$('#profileList').onclick=e=>safe(async()=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.id,a=b.dataset.a;
+  if(a==='use')await inv('profiles:select',id);if(a==='edit')fillForm(S.profiles.find(p=>p.id===id));
   if(a==='dup'){await inv('profiles:duplicate',id);toast('Perfil duplicado')}
   if(a==='exp'){const f=await inv('profiles:export',id);if(f)toast('Exportado: '+f)}
-  if(a==='del'&&confirm('¿Eliminar el perfil? (la carpeta con tus mundos no se borra)')){await inv('profiles:delete',id)}
-  await refresh();
-});
-$('#pf-save').onclick=()=>safe(async()=>{
-  await inv('profiles:save',{id:editing,name:$('#pf-name').value,version:$('#pf-version').value,loader:$('#pf-loader').value,ram:$('#pf-ram').value,
-   width:$('#pf-w').value,height:$('#pf-h').value,fullscreen:$('#pf-fs').checked,ghostClient:$('#pf-gc').checked,javaPath:$('#pf-java').value.trim(),jvmArgs:$('#pf-jvm').value});
-  toast('Perfil guardado');await refresh();
-});
+  if(a==='del'&&confirm('¿Eliminar el perfil? (tus mundos no se borran)'))await inv('profiles:delete',id);await refresh()});
+$('#pf-save').onclick=()=>safe(async()=>{await inv('profiles:save',{id:editing,name:$('#pf-name').value,version:$('#pf-version').value,loader:$('#pf-loader').value,ram:$('#pf-ram').value,
+ width:$('#pf-w').value,height:$('#pf-h').value,fullscreen:$('#pf-fs').checked,ghostClient:$('#pf-gc').checked,javaPath:$('#pf-java').value.trim(),jvmArgs:$('#pf-jvm').value});toast('Perfil guardado');await refresh()});
 $('#pf-new').onclick=()=>fillForm(null);
 $('#pf-import').onclick=()=>safe(async()=>{toast('Importando...');const r=await inv('profiles:import');if(r)toast(r,6000);await refresh()});
-$('#curProfile').onchange=e=>safe(async()=>{await inv('profiles:select',e.target.value);await refresh()});
 
-// ---------- Jugar ----------
-$('#playBtn').onclick=()=>safe(async()=>{log('— '+new Date().toLocaleTimeString()+' —');log(await inv('launch',{profileId:S.active}))});
-
-// ---------- Mods ----------
-async function doSearch(append){
-  const p=cur();if(!append){offset=0;$('#results').innerHTML='Buscando...'}
-  await safe(async()=>{
-    const r=await inv('mods:search',{profileId:p.id,query:$('#q').value,category:$('#cat').value,offset});
-    const html=r.hits.map(m=>`<div class="mod"><img src="${esc(m.icon||'')}"><div style="min-width:0"><b>${esc(m.title)}</b> <span class="tag">por ${esc(m.author)}</span>
-     <p>${esc(m.desc)}</p><button class="btn" data-id="${m.id}">Instalar</button> <span class="tag">${(m.downloads/1000).toFixed(0)}k descargas</span></div></div>`).join('');
-    $('#results').innerHTML=append?$('#results').innerHTML+html:(html||'Sin resultados');
-    offset+=r.hits.length;$('#moreBtn').classList.toggle('hide',offset>=r.total);
-  });
-}
-$('#searchBtn').onclick=()=>doSearch(false);$('#q').onkeydown=e=>{if(e.key==='Enter')doSearch(false)};
-$('#moreBtn').onclick=()=>doSearch(true);
+// ---------- mods ----------
+$('#tb-explore').onclick=()=>{$('#mp-explore').classList.remove('hide');$('#mp-inst').classList.add('hide');$('#tb-explore').className='btn';$('#tb-inst').className='btn g'};
+$('#tb-inst').onclick=()=>{$('#mp-inst').classList.remove('hide');$('#mp-explore').classList.add('hide');$('#tb-inst').className='btn';$('#tb-explore').className='btn g';loadInstalled()};
+async function doSearch(append){const p=cur();if(!append){offset=0;$('#results').innerHTML='Buscando...'}
+  await safe(async()=>{const r=await inv('mods:search',{profileId:p.id,query:$('#q').value,category:$('#cat').value,offset});
+  const html=r.hits.map(m=>`<div class="mod"><img src="${esc(m.icon||'')}"><div style="min-width:0"><b>${esc(m.title)}</b> <span class="dim">por ${esc(m.author)}</span>
+  <p>${esc(m.desc)}</p><button class="btn" data-id="${m.id}">Instalar</button> <span class="dim">${(m.downloads/1000).toFixed(0)}k descargas</span></div></div>`).join('');
+  $('#results').innerHTML=append?$('#results').innerHTML+html:(html||'Sin resultados');offset+=r.hits.length;$('#moreBtn').classList.toggle('hide',offset>=r.total)})}
+$('#searchBtn').onclick=()=>doSearch(false);$('#q').onkeydown=e=>{if(e.key==='Enter')doSearch(false)};$('#moreBtn').onclick=()=>doSearch(true);
 $('#results').onclick=e=>{const b=e.target.closest('button');if(!b)return;b.textContent='...';
-  safe(async()=>{const d=await inv('mods:install',{profileId:S.active,projectId:b.dataset.id});b.textContent='✓ Instalado';toast('Instalado: '+d.join(', '));loadInstalled()}).then(()=>{if(b.textContent==='...')b.textContent='Instalar'})};
-async function loadInstalled(){
-  const p=cur();if(!p)return;
-  await safe(async()=>{
-    const l=await inv('mods:list',{profileId:p.id});
-    $('#installed').innerHTML=l.map(m=>`<div class="card item ${m.enabled?'':'off'}"><div><b>${esc(m.title)}</b> <span class="tag">${esc(m.version)}</span>
-     ${m.tracked?'':'<span class="pill">manual</span>'}${pending.find(u=>u.file===m.file)?'<span class="pill" style="background:var(--acc)">actualización</span>':''}
-     <div style="color:var(--dim);font-size:11px">${esc(m.file)}</div></div>
-     <div class="row"><button class="btn ghost" data-a="tg" data-f="${esc(m.file)}">${m.enabled?'Desactivar':'Activar'}</button><button class="btn red" data-a="rm" data-f="${esc(m.file)}">Quitar</button></div></div>`).join('')||'<div style="color:var(--dim)">No hay mods instalados</div>';
-  });
-}
-$('#installed').onclick=e=>safe(async()=>{const b=e.target.closest('button');if(!b)return;
-  const a={profileId:S.active,file:b.dataset.f};
+  safe(async()=>{const d=await inv('mods:install',{profileId:S.active,projectId:b.dataset.id});b.textContent='✓ Instalado';toast('Instalado: '+d.join(', '))}).then(()=>{if(b.textContent==='...')b.textContent='Instalar'})};
+async function loadInstalled(){const p=cur();if(!p)return;await safe(async()=>{const l=await inv('mods:list',{profileId:p.id});
+  $('#installed').innerHTML=l.map(m=>`<div class="card item" style="${m.enabled?'':'opacity:.5'}"><div><b>${esc(m.title)}</b> <span class="dim">${esc(m.version)}</span> ${m.tracked?'':'<span class="pill2">manual</span>'}${pending.find(u=>u.file===m.file)?'<span class="pill2" style="background:var(--acc)">actualización</span>':''}
+  <div class="dim">${esc(m.file)}</div></div><div class="row"><button class="btn g" data-a="tg" data-f="${esc(m.file)}">${m.enabled?'Desactivar':'Activar'}</button><button class="btn r" data-a="rm" data-f="${esc(m.file)}">Quitar</button></div></div>`).join('')||'<div class="dim">No hay mods instalados</div>'})}
+$('#installed').onclick=e=>safe(async()=>{const b=e.target.closest('button');if(!b)return;const a={profileId:S.active,file:b.dataset.f};
   if(b.dataset.a==='tg')await inv('mods:toggle',a);else await inv('mods:remove',a);await loadInstalled()});
-$('#chkBtn').onclick=()=>safe(async()=>{toast('Comprobando...');const r=await inv('mods:check',{profileId:S.active});pending=r.updates;
-  $('#updBtn').classList.toggle('hide',!pending.length);
-  toast(pending.length?`${pending.length} actualización(es) disponible(s)`:'Todo está al día');
-  if(r.unknown.length)toast(`${r.unknown.length} mod(s) no están en Modrinth o no tienen versión para ${cur().version}`,6000);loadInstalled()});
+$('#chkBtn').onclick=()=>safe(async()=>{toast('Comprobando...');const r=await inv('mods:check',{profileId:S.active});pending=r.updates;$('#updBtn').classList.toggle('hide',!pending.length);
+  toast(pending.length?`${pending.length} actualización(es)`:'Todo está al día');loadInstalled()});
 $('#updBtn').onclick=()=>safe(async()=>{await inv('mods:update',{profileId:S.active,updates:pending});pending=[];$('#updBtn').classList.add('hide');toast('Mods actualizados');loadInstalled()});
 $('#impBtn').onclick=()=>safe(async()=>{const n=await inv('mods:import',{profileId:S.active});if(n)toast(n+' mod(s) importados');loadInstalled()});
 
-// ---------- Cuentas ----------
-async function loadAccounts(){
-  const a=await inv('accounts:list');const act=a.find(x=>x.active);$('#accLabel').textContent=act?'👤 '+act.name:'Sin cuenta';
-  $('#accList').innerHTML=a.map(x=>`<div class="card item"><div><b>${esc(x.name)}</b> ${x.active?'<span class="pill">activa</span>':''}</div>
-   <div class="row">${x.active?'':`<button class="btn ghost" data-a="sel" data-id="${x.id}">Usar</button>`}<button class="btn red" data-a="rm" data-id="${x.id}">Quitar</button></div></div>`).join('')||'<div style="color:var(--dim)">Aún no hay cuentas</div>';
-}
-$('#addAcc').onclick=()=>safe(async()=>{const n=await inv('accounts:add');toast('Sesión iniciada: '+n);loadAccounts()});
-$('#accList').onclick=e=>safe(async()=>{const b=e.target.closest('button');if(!b)return;
-  await inv(b.dataset.a==='sel'?'accounts:select':'accounts:remove',b.dataset.id);loadAccounts()});
+// ---------- cuentas ----------
+async function loadAccounts(){S.accounts=await inv('accounts:list');renderHome();
+  $('#accList').innerHTML=S.accounts.map(x=>`<div class="card item"><div><b>${esc(x.name)}</b> ${x.active?'<span class="pill2">activa</span>':''}</div>
+  <div class="row">${x.active?'':`<button class="btn g" data-a="sel" data-id="${x.id}">Usar</button>`}<button class="btn r" data-a="rm" data-id="${x.id}">Quitar</button></div></div>`).join('')||'<div class="dim">Aún no hay cuentas</div>'}
+$('#addAcc').onclick=()=>safe(async()=>{const n=await inv('accounts:add');toast('Sesión iniciada: '+n);await refresh();loadAccounts();loadSkin()});
+$('#accList').onclick=e=>safe(async()=>{const b=e.target.closest('button');if(!b)return;await inv(b.dataset.a==='sel'?'accounts:select':'accounts:remove',b.dataset.id);await refresh();loadAccounts();loadSkin()});
 
-// ---------- Historial ----------
-async function loadHistory(){
-  const h=await inv('history:list');
-  $('#histTable').innerHTML='<tr><th>Fecha</th><th>Perfil</th><th>Versión</th><th>Cuenta</th><th>Duración</th><th>Estado</th></tr>'+
-   h.map(x=>{const d=x.end?Math.round((x.end-x.start)/60000)+' min':'en curso';
-    return `<tr><td>${new Date(x.start).toLocaleString()}</td><td>${esc(x.profile)}</td><td>${x.version} ${x.loader}</td><td>${esc(x.account)}</td><td>${d}</td><td>${x.end?(x.code===0?'OK':'Error '+x.code):'—'}</td></tr>`}).join('');
-}
-
-// ---------- Init ----------
-(async()=>{
-  S.versions=await inv('versions');
-  $('#pf-version').innerHTML=S.versions.map(v=>`<option>${v}</option>`).join('');
-  await refresh();fillForm(null);await loadAccounts();await startOnboarding();
-})();
-</script>
-<script>
-// ---------- Barra JUGAR / estado ----------
-function updateBar(){const p=cur();if(!p)return;$('#barInfo').textContent=p.name;
-  $('#barSub').textContent=`Minecraft ${p.version} · ${p.loader}`+(p.ghostClient===false||p.loader!=='fabric'?'':' · Ghost Client')}
-async function launchNow(){
-  const b=$('#barPlay');b.disabled=true;b.textContent='...';$('#stBar').style.width='0%';
-  try{log('— '+new Date().toLocaleTimeString()+' —');log(await inv('launch',{profileId:S.active}))}
-  catch(e){const m=e.message.replace(/^Error invoking remote method '[^']*': Error: /,'');log('Error: '+m);$('#stText').textContent='Error: '+m;toast('⚠ '+m,7000)}
-  b.disabled=false;b.textContent='JUGAR';
-}
-$('#barPlay').onclick=launchNow;$('#playBtn').onclick=launchNow;
-api.on('status',({text,pct})=>{$('#stText').textContent=text;const m=/(\d{1,3})%/.exec(text);if(pct==null&&m)pct=+m[1];if(pct!=null)$('#stBar').style.width=pct+'%'});
-
-// ---------- Actualizaciones ----------
+// ---------- actualizaciones ----------
 api.on('update',u=>{const b=$('#updBanner');
   if(u.state==='available'){b.className='t';b.textContent='Descargando actualización '+u.version+'...'}
   else if(u.state==='progress'){b.className='t';b.textContent='Descargando actualización: '+u.pct+'%'}
   else if(u.state==='downloaded'){b.className='t';b.innerHTML='Versión '+esc(u.version)+' lista <button class="btn" id="updNow" style="margin-left:8px">Reiniciar y actualizar</button>';$('#updNow').onclick=()=>inv('update:install')}
-  else if(u.state==='latest'){$('#updState').textContent='Ya tienes la última versión'}
-  else if(u.state==='error'){$('#updState').textContent='No se pudo comprobar: '+u.message}});
-$('#chkUpd').onclick=async()=>{const r=await inv('update:check').catch(e=>e.message);$('#updState').textContent=r==='dev'?'Modo desarrollo: las actualizaciones solo funcionan en la app instalada':'Buscando...'};
+  else if(u.state==='latest')$('#updState').textContent='Ya tienes la última versión';
+  else if(u.state==='error')$('#updState').textContent='No se pudo comprobar: '+u.message});
+$('#chkUpd').onclick=async()=>{const r=await inv('update:check').catch(e=>e.message);$('#updState').textContent=r==='dev'?'Modo desarrollo: solo funciona en la app instalada':'Buscando...'};
 $('#openData').onclick=()=>inv('app:openData');
-inv('app:state').then(s=>{$('#appInfo').textContent='Ghost Client v'+s.version+' · '+s.ramGB+' GB de RAM detectados'});
+inv('app:state').then(s=>$('#appInfo').textContent='Ghost Client v'+s.version+' · '+s.ramGB+' GB de RAM detectados');
 
-// ---------- Bienvenida ----------
-function showStep(n){document.querySelectorAll('.ob').forEach((e,i)=>e.classList.toggle('hide',i!==n));
-  document.querySelectorAll('.dot').forEach((e,i)=>e.style.background=i<=n?'var(--acc)':'var(--line)')}
-async function startOnboarding(){
-  const st=await inv('app:state');if(st.onboarded)return;
-  $('#ob-version').innerHTML=S.versions.map(v=>`<option>${v}</option>`).join('');
-  $('#ob-version').value=cur().version;$('#ob-ram').value=st.recRam;
-  $('#ob-ramhint').textContent=`Tu PC tiene ${st.ramGB} GB. Recomendado: ${st.recRam} GB.`;
-  $('#welcome').classList.remove('hide');showStep(0);
-}
+// ---------- fondo ----------
+const BGS=['radial-gradient(circle at 70% 15%,#2b1659,#07070f 62%)','linear-gradient(135deg,#0b0b1a,#1d0f3d 55%,#3b1b78)','radial-gradient(circle at 30% 80%,#4c1d95,#050509 55%)','#000'];
+function applyBg(){const v=localStorage.getItem('gc_bg')||'0';$('#main').style.background=v.startsWith('data:')?`linear-gradient(#06060dbb,#06060dbb),url(${v}) center/cover`:BGS[+v]}
+$$('.swatch').forEach(s=>s.onclick=()=>{localStorage.setItem('gc_bg',s.dataset.bg);applyBg()});
+$('#bgFile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>4e6){toast('Usa una imagen de menos de 4 MB');return}
+  const r=new FileReader();r.onload=()=>{try{localStorage.setItem('gc_bg',r.result);applyBg()}catch{toast('Imagen demasiado grande')}};r.readAsDataURL(f)};
+
+// ---------- noticias ----------
+async function loadNews(){let n=await inv('news:get').catch(()=>[]);
+  const base=[{title:'Bienvenido a Ghost Client',body:'Launcher, mods de Modrinth, HUD y perfiles en un solo lugar.'},{title:'Mods integrados',body:'Busca e instala mods sin abrir carpetas.'}];
+  $('#news').innerHTML=[...n.map(x=>({title:'Versión '+x.title,body:x.body||new Date(x.date).toLocaleDateString()})),...base].slice(0,4).map(x=>`<div class="nw"><b>${esc(x.title)}</b><span>${esc(x.body)}</span></div>`).join('')}
+
+// ---------- personaje 3D + capa fantasma animada ----------
+let skinCanvas=null,skinSlim=false;const players=[];
+function defaultSkin(){const c=document.createElement('canvas');c.width=64;c.height=64;const x=c.getContext('2d');
+  const R=(col,a,b,w,h)=>{x.fillStyle=col;x.fillRect(a,b,w,h)};
+  R('#b9835f',0,0,32,16);R('#3b2a1a',8,0,8,8);R('#3b2a1a',0,8,32,3);R('#fff',10,12,2,1);R('#fff',14,12,2,1);R('#3b2a8a',11,12,1,1);R('#3b2a8a',14,12,1,1);
+  R('#6d3fe0',16,16,24,16);R('#b9835f',40,16,16,16);R('#2a2a55',0,16,16,16);R('#b9835f',32,48,16,16);R('#2a2a55',16,48,16,16);return c}
+function prepSkin(img){const c=document.createElement('canvas');c.width=64;c.height=64;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(img,0,0);
+  if(img.height===32){const m=(sx,sy,dx,dy)=>{x.save();x.translate(dx+16,dy);x.scale(-1,1);x.drawImage(c,sx,sy,16,16,0,0,16,16);x.restore()};m(0,16,16,48);m(40,16,32,48)}return c}
+const faceURL=(src,sx,sy,sw,sh)=>{const c=document.createElement('canvas');c.width=sw;c.height=sh;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(src,sx,sy,sw,sh,0,0,sw,sh);return c.toDataURL()};
+function mkBox(src,ox,oy,w,h,d,cx,cy,cz,S,g){const W=(w+g*2)*S,H=(h+g*2)*S,D=(d+g*2)*S,el=document.createElement('div');el.className='b';
+  el.style.transform=`translate3d(${cx*S}px,${cy*S}px,${cz*S}px)`;
+  const F=[[ox+d,oy+d,w,h,W,H,`translateZ(${D/2}px)`],[ox+2*d+w,oy+d,w,h,W,H,`rotateY(180deg) translateZ(${D/2}px)`],[ox,oy+d,d,h,D,H,`rotateY(-90deg) translateZ(${W/2}px)`],
+   [ox+d+w,oy+d,d,h,D,H,`rotateY(90deg) translateZ(${W/2}px)`],[ox+d,oy,w,d,W,D,`rotateX(90deg) translateZ(${H/2}px)`],[ox+d+w,oy,w,d,W,D,`rotateX(-90deg) translateZ(${H/2}px)`]];
+  for(const [sx,sy,sw,sh,fw,fh,tf] of F){const f=document.createElement('div');f.className='f';f.style.cssText=`width:${fw}px;height:${fh}px;margin:${-fh/2}px 0 0 ${-fw/2}px;transform:${tf};background-image:url(${faceURL(src,sx,sy,sw,sh)})`;el.appendChild(f)}return el}
+function drawCape(g,t,w,h){
+  const bg=g.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#0a0a18');bg.addColorStop(1,'#1d0f3d');g.fillStyle=bg;g.fillRect(0,0,w,h);
+  for(let i=0;i<16;i++){const x=(i*37%w)+Math.sin(t*1.2+i)*4,y=h-((t*18+i*29)%h);g.globalAlpha=.25+.35*Math.pow(Math.sin(t*2+i),2);g.fillStyle=i%3?'#a78bfa':'#fff';g.fillRect(x,y,2,2)}g.globalAlpha=1;
+  const cx=w/2,top=34+Math.sin(t*1.6)*3,r=22,bot=top+78;g.save();g.shadowColor='#8b5cf6';g.shadowBlur=18;
+  const fg=g.createLinearGradient(0,top-r,0,bot);fg.addColorStop(0,'#ffffff');fg.addColorStop(1,'#a78bfa');g.fillStyle=fg;
+  g.beginPath();g.arc(cx,top,r,Math.PI,0);g.lineTo(cx+r,bot);const n=4,wv=2*r/n;
+  for(let i=0;i<n;i++){const x0=cx+r-i*wv;g.quadraticCurveTo(x0-wv/2,bot+(i%2?8:-8)+Math.sin(t*3+i)*3,x0-wv,bot)}g.closePath();g.fill();g.restore();
+  const eh=(t%4)>3.85?1:7;g.fillStyle='#0a0a18';[-8,8].forEach(dx=>{g.beginPath();g.ellipse(cx+dx,top+2,4,eh,0,0,7);g.fill()});
+  g.fillStyle='#8b5cf6';g.fillRect(0,h-3,w,3);
+  const sx=((t*40)%(w+80))-40,sh=g.createLinearGradient(sx-20,0,sx+20,h);sh.addColorStop(0,'rgba(255,255,255,0)');sh.addColorStop(.5,'rgba(255,255,255,.12)');sh.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=sh;g.fillRect(0,0,w,h)}
+function mountPlayer(host,S){host.innerHTML='';const scene=document.createElement('div'),rot=document.createElement('div');scene.className='scene';rot.className='rot';scene.appendChild(rot);host.appendChild(scene);
+  const src=skinCanvas||prepSkin(defaultSkin()),aw=skinSlim?3:4;
+  const P=[[0,0,8,8,8,0,-12,0,32,0],[16,16,8,12,4,0,-2,0,16,32],[40,16,aw,12,4,-(4+aw/2),-2,0,40,32],[32,48,aw,12,4,4+aw/2,-2,0,48,48],[0,16,4,12,4,-2,10,0,0,32],[16,48,4,12,4,2,10,0,0,48]];
+  for(const p of P){rot.appendChild(mkBox(src,p[0],p[1],p[2],p[3],p[4],p[5],p[6],p[7],S,0));rot.appendChild(mkBox(src,p[8],p[9],p[2],p[3],p[4],p[5],p[6],p[7],S,.5))}
+  const cape=document.createElement('canvas');cape.width=100;cape.height=160;cape.className='cape';
+  cape.style.cssText=`width:${10*S}px;height:${16*S}px;margin:${-8*S}px 0 0 ${-5*S}px;transform:translate3d(0,0,${-2.7*S}px) rotateY(180deg) rotateX(6deg)`;rot.appendChild(cape);
+  const pl={host,rot,cape,ang:-28,drag:false};players.push(pl);let lx=0;
+  host.onpointerdown=e=>{pl.drag=true;lx=e.clientX;host.setPointerCapture(e.pointerId)};host.onpointermove=e=>{if(pl.drag){pl.ang+=(e.clientX-lx)*.7;lx=e.clientX}};host.onpointerup=()=>pl.drag=false}
+function rebuildPlayers(){players.length=0;mountPlayer($('#pl-home'),9);mountPlayer($('#pl-big'),11)}
+function loop(t){for(const p of players){if(!p.host.offsetParent)continue;if(cosm.rotate&&!p.drag)p.ang+=.35;
+  p.rot.style.transform=`rotateX(-8deg) rotateY(${p.ang}deg)`;p.cape.style.display=cosm.cape==='ghost'?'':'none';if(cosm.cape==='ghost')drawCape(p.cape.getContext('2d'),cosm.anim?t/1000:.6,100,160)}
+  $$('.cc canvas[data-ghost]').forEach(c=>{if(c.offsetParent)drawCape(c.getContext('2d'),cosm.anim?t/1000:.6,100,160)});requestAnimationFrame(loop)}
+async function loadSkin(){const act=S.accounts.find(a=>a.active);skinCanvas=null;skinSlim=false;
+  if(act){const r=await inv('skin:get',act.id).catch(()=>null);if(r&&r.data){await new Promise(ok=>{const im=new Image();im.onload=()=>{skinCanvas=prepSkin(im);skinSlim=r.slim;ok()};im.onerror=ok;im.src=r.data})}}
+  rebuildPlayers()}
+function renderCosm(){const items=[{id:'none',n:'Sin capa',d:'Solo tu skin'},{id:'ghost',n:'Capa Fantasma',d:'Animada · exclusiva',g:1},{n:'Alas de sombra',d:'Próximamente',off:1},{n:'Halo espectral',d:'Próximamente',off:1},{n:'Estela de partículas',d:'Próximamente',off:1}];
+  $('#cosm').innerHTML=items.map(i=>`<div class="cc ${i.off?'off':''} ${cosm.cape===i.id?'on':''}" data-id="${i.id||''}"><canvas width="100" height="160" ${i.g?'data-ghost="1"':''}></canvas><b>${i.n}</b><span>${i.d}</span></div>`).join('')}
+$('#cosm').onclick=e=>{const c=e.target.closest('.cc');if(!c||c.classList.contains('off'))return;cosm.cape=c.dataset.id;saveCosm();renderCosm()};
+$('#c-rot').onchange=e=>{cosm.rotate=e.target.checked;saveCosm()};$('#c-anim').onchange=e=>{cosm.anim=e.target.checked;saveCosm()};
+
+// ---------- bienvenida ----------
+function showStep(n){$$('.ob').forEach((e,i)=>e.classList.toggle('hide',i!==n));$$('.dot').forEach((e,i)=>e.style.background=i<=n?'var(--acc)':'var(--line)')}
+async function startOnboarding(force){const st=await inv('app:state');if(st.onboarded&&!force)return;
+  $('#ob-version').innerHTML=S.versions.map(v=>`<option>${v}</option>`).join('');$('#ob-version').value=cur().version;$('#ob-ram').value=st.recRam;
+  $('#ob-ramhint').textContent=`Tu PC tiene ${st.ramGB} GB. Recomendado: ${st.recRam} GB.`;$('#welcome').classList.remove('hide');showStep(0)}
 $('#ob-start').onclick=()=>showStep(1);
-$('#ob-login').onclick=()=>safe(async()=>{const n=await inv('accounts:add');$('#ob-who').textContent='✓ Sesión iniciada como '+n;$('#ob-next1').disabled=false;loadAccounts()});
+$('#ob-login').onclick=()=>safe(async()=>{const n=await inv('accounts:add');$('#ob-who').textContent='✓ Sesión iniciada como '+n;$('#ob-next1').disabled=false;await refresh();loadSkin()});
 $('#ob-next1').onclick=()=>showStep(2);$('#ob-skip').onclick=()=>showStep(2);
 $('#ob-next2').onclick=()=>safe(async()=>{await inv('profiles:save',{...cur(),version:$('#ob-version').value,loader:$('#ob-loader').value,ram:$('#ob-ram').value});await refresh();showStep(3)});
 $('#ob-done').onclick=()=>safe(async()=>{await inv('app:onboarded');$('#welcome').classList.add('hide')});
+$('#showWelcome').onclick=()=>startOnboarding(true);
+
+// ---------- inicio ----------
+(async()=>{
+  applyBg();$('#c-rot').checked=cosm.rotate;$('#c-anim').checked=cosm.anim;
+  S.versions=await inv('versions');
+  $('#pf-version').innerHTML=S.versions.map(v=>`<option>${v}</option>`).join('');
+  await refresh();fillForm(null);renderCosm();loadNews();await loadSkin();requestAnimationFrame(loop);await startOnboarding();
+})();
 </script></body></html>
