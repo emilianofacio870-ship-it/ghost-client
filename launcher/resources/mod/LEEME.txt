@@ -1,0 +1,2 @@
+Aqui va el jar del mod compilado: ghostclient-1.21.4.jar
+(el workflow de GitHub Actions lo copia solo; en local: cd ../../mod && gradle build)

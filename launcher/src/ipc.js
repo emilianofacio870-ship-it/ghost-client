@@ -1,0 +1,126 @@
+const { ipcMain, dialog, shell, app } = require("electron");
+const os = require("os");
+const fs = require("fs");
+const path = require("path");
+const crypto = require("crypto");
+const store = require("./store");
+const auth = require("./auth");
+const mr = require("./modrinth");
+const { launch } = require("./launch");
+const { getJson, log, paths } = require("./util");
+
+const prof = (id) => {
+  const p = store.load().profiles.find(x => x.id === id);
+  if (!p) throw new Error("Perfil no encontrado");
+  return p;
+};
+const progress = (sender) => (file, pct) => sender.send("progress", { file, pct });
+
+const H = {
+  versions: async () => {
+    const m = await getJson("https://launchermeta.mojang.com/mc/game/version_manifest_v2.json");
+    return m.versions.filter(v => v.type === "release").map(v => v.id);
+  },
+
+  "accounts:list": async () => { const s = store.load(); return s.accounts.map(a => ({ id: a.id, name: a.name, active: a.id === s.active })); },
+  "accounts:add": async () => auth.add(),
+  "accounts:select": async (id) => { store.load().active = id; store.save(); },
+  "accounts:remove": async (id) => {
+    const s = store.load();
+    s.accounts = s.accounts.filter(a => a.id !== id);
+    if (s.active === id) s.active = s.accounts[0]?.id || null;
+    store.save();
+  },
+
+  "profiles:list": async () => { const s = store.load(); return { profiles: s.profiles, active: s.activeProfile }; },
+  "profiles:select": async (id) => { store.load().activeProfile = id; store.save(); },
+  "profiles:save": async (o) => {
+    const s = store.load();
+    if (!o.name?.trim()) throw new Error("El perfil necesita un nombre");
+    if (!o.version) throw new Error("Elige una versión");
+    const clean = { ...o, ram: Math.max(1, Math.min(64, Number(o.ram) || 4)), width: Number(o.width) || 1280, height: Number(o.height) || 720 };
+    if (o.id) {
+      const i = s.profiles.findIndex(p => p.id === o.id);
+      if (i < 0) throw new Error("Perfil no encontrado");
+      s.profiles[i] = { ...s.profiles[i], ...clean, dir: s.profiles[i].dir };
+    } else {
+      const p = store.newProfile(clean);
+      s.profiles.push(p);
+      s.activeProfile = p.id;
+    }
+    store.save();
+  },
+  "profiles:delete": async (id) => {
+    const s = store.load();
+    if (s.profiles.length <= 1) throw new Error("Debe quedar al menos un perfil");
+    s.profiles = s.profiles.filter(p => p.id !== id); // no borra la carpeta: tus mundos están a salvo
+    if (s.activeProfile === id) s.activeProfile = s.profiles[0].id;
+    store.save();
+  },
+  "profiles:duplicate": async (id) => {
+    const s = store.load();
+    const src = prof(id);
+    const copy = store.newProfile({ ...src, name: src.name + " (copia)" });
+    if (fs.existsSync(path.join(src.dir, "mods"))) fs.cpSync(path.join(src.dir, "mods"), path.join(copy.dir, "mods"), { recursive: true });
+    if (fs.existsSync(path.join(src.dir, "ghost-mods.json"))) { fs.mkdirSync(copy.dir, { recursive: true }); fs.copyFileSync(path.join(src.dir, "ghost-mods.json"), path.join(copy.dir, "ghost-mods.json")); }
+    s.profiles.push(copy);
+    store.save();
+  },
+  "profiles:export": async (id) => {
+    const p = prof(id);
+    const r = await dialog.showSaveDialog({ defaultPath: `${p.name}.ghostpack.json`, filters: [{ name: "Ghost pack", extensions: ["json"] }] });
+    if (r.canceled) return null;
+    const meta = mr.readMeta(p);
+    const { id: _i, dir: _d, ...settings } = p;
+    const mods = Object.values(meta).map(m => ({ projectId: m.projectId, title: m.title }));
+    fs.writeFileSync(r.filePath, JSON.stringify({ format: "ghost-pack", version: 1, settings, mods }, null, 2));
+    return r.filePath;
+  },
+  "profiles:import": async (_a, sender) => {
+    const r = await dialog.showOpenDialog({ properties: ["openFile"], filters: [{ name: "Ghost pack", extensions: ["json"] }] });
+    if (r.canceled) return null;
+    const pack = JSON.parse(fs.readFileSync(r.filePaths[0], "utf8"));
+    if (pack.format !== "ghost-pack") throw new Error("Archivo no válido");
+    const s = store.load();
+    const p = store.newProfile(pack.settings);
+    s.profiles.push(p);
+    s.activeProfile = p.id;
+    store.save();
+    let ok = 0;
+    for (const m of pack.mods || []) {
+      try { await mr.install(p, m.projectId, progress(sender)); ok++; } catch (e) { log("import mod: " + e.message); }
+    }
+    return `${p.name}: ${ok}/${(pack.mods || []).length} mods instalados`;
+  },
+
+  "mods:search": async (a) => mr.search(prof(a.profileId), a),
+  "mods:install": async (a, sender) => mr.install(prof(a.profileId), a.projectId, progress(sender)),
+  "mods:list": async (a) => mr.list(prof(a.profileId)),
+  "mods:toggle": async (a) => mr.toggle(prof(a.profileId), a.file),
+  "mods:remove": async (a) => mr.remove(prof(a.profileId), a.file),
+  "mods:import": async (a) => {
+    const r = await dialog.showOpenDialog({ properties: ["openFile", "multiSelections"], filters: [{ name: "Mods", extensions: ["jar"] }] });
+    if (r.canceled) return 0;
+    r.filePaths.forEach(f => mr.importJar(prof(a.profileId), f));
+    return r.filePaths.length;
+  },
+  "mods:check": async (a) => mr.checkUpdates(prof(a.profileId)),
+  "mods:update": async (a, sender) => mr.applyUpdates(prof(a.profileId), a.updates, progress(sender)),
+
+  "app:state": async () => {
+    const gb = os.totalmem() / 1073741824;
+    return { onboarded: !!store.load().onboarded, version: app.getVersion(), packaged: app.isPackaged, ramGB: Math.round(gb), recRam: Math.max(2, Math.min(8, Math.floor(gb / 2))) };
+  },
+  "app:onboarded": async () => { store.load().onboarded = true; store.save(); },
+  "app:openData": async () => shell.openPath(paths.base()),
+
+  launch: async (a, sender) => launch(a.profileId, sender),
+  "history:list": async () => store.load().history
+};
+
+for (const [ch, fn] of Object.entries(H)) {
+  ipcMain.handle(ch, async (e, a) => {
+    try { return await fn(a, e.sender); }
+    catch (err) { log(`${ch}: ${err.stack || err.message}`); throw new Error(err.message); }
+  });
+}
