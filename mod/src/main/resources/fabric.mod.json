@@ -1,9 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "ghostclient",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "name": "Ghost Client",
   "environment": "client",
   "entrypoints": { "client": ["ghost.GhostClient"] },
+  "mixins": ["ghostclient.mixins.json"],
   "depends": { "fabricloader": ">=0.16.0", "minecraft": "~1.21.4", "java": ">=21", "fabric-api": "*" }
 }

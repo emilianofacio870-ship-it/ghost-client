@@ -40,6 +40,7 @@ public class Config {
                 JsonObject o = mods.getAsJsonObject(m.name);
                 if (o.has("enabled")) m.setEnabled(o.get("enabled").getAsBoolean());
                 m.key = gi(o, "key", m.key);
+                if (o.has("fav")) m.favorite = o.get("fav").getAsBoolean();
                 if (m instanceof HudModule h) { h.x = gi(o, "x", h.x); h.y = gi(o, "y", h.y); }
                 if (!o.has("settings")) continue;
                 JsonObject st = o.getAsJsonObject("settings");
@@ -49,6 +50,7 @@ public class Config {
                         case BOOL -> s.on = st.get(s.name).getAsBoolean();
                         case NUMBER -> s.num = st.get(s.name).getAsDouble();
                         case COLOR -> s.color = st.get(s.name).getAsInt();
+                        case SELECT -> s.idx = Math.max(0, Math.min(Math.max(0, s.options.length - 1), st.get(s.name).getAsInt()));
                     }
                 }
             }
@@ -63,12 +65,14 @@ public class Config {
                 JsonObject o = new JsonObject(), st = new JsonObject();
                 o.addProperty("enabled", m.enabled);
                 o.addProperty("key", m.key);
+                o.addProperty("fav", m.favorite);
                 if (m instanceof HudModule h) { o.addProperty("x", h.x); o.addProperty("y", h.y); }
                 for (Setting s : m.settings) {
                     switch (s.type) {
                         case BOOL -> st.addProperty(s.name, s.on);
                         case NUMBER -> st.addProperty(s.name, s.num);
                         case COLOR -> st.addProperty(s.name, s.color);
+                        case SELECT -> st.addProperty(s.name, s.idx);
                     }
                 }
                 o.add("settings", st);

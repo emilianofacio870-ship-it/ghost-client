@@ -115,7 +115,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:9px;borde
   <div class="dim" style="margin-top:10px">Arrastra para girar el personaje</div></div>
  <div><h2 class="ht" id="pName">Jugador</h2><div class="dim" id="pAcc" style="margin-top:-10px;margin-bottom:16px"></div>
   <div class="lbl" style="margin-top:0">GHOST COSMETICS · CAPAS</div><div class="cgrid" id="cosm"></div>
-  <p class="dim" style="margin-top:16px">La vista previa funciona aquí. La capa dentro del juego y su visibilidad para otros jugadores llegan en una próxima actualización.</p></div>
+  <p class="dim" style="margin-top:16px">La capa que elijas aquí se dibuja dentro del juego (Minecraft 1.21.4 con Fabric y Ghost Client). Verla otros jugadores requiere el servidor de cosméticos, que aún no está activo.</p>
+  <div class="card" style="margin-top:16px"><div class="lbl" style="margin-top:0">MODS INSTALADOS <span id="pModsCount" class="dim"></span></div><div id="pMods" style="max-height:280px;overflow:auto"></div></div></div>
 </div></section>
 
 <section class="page hide" id="pg-mods"><div class="tabs"><button class="btn" id="tb-explore">Explorar Modrinth</button><button class="btn g" id="tb-inst">Instalados</button></div>
@@ -187,7 +188,7 @@ function setPage(p){
   $$('.page').forEach(e=>e.classList.toggle('hide',e.id!=='pg-'+(p==='installs'?'installs':p)));
   $$('#side .nav').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
   $('#title').textContent=TITLES[p];$('#topPlay').classList.toggle('hide',p==='home');
-  if(p==='mods')loadInstalled();if(p==='accounts')loadAccounts();if(p==='downloads')renderDownloads();if(p==='console')renderConsole();if(p==='boost'&&window.boostOpen)boostOpen();
+  if(p==='mods')loadInstalled();if(p==='accounts')loadAccounts();if(p==='downloads')renderDownloads();if(p==='console')renderConsole();if(p==='boost'&&window.boostOpen)boostOpen();if(p==='player')loadPlayerMods();
 }
 $$('#side .nav').forEach(b=>b.onclick=()=>setPage(b.dataset.p));
 
@@ -225,7 +226,7 @@ async function play(){
   if(launching)return;
   if(!S.accounts.length){toast('Primero inicia sesión con tu cuenta Microsoft');setPage('accounts');return}
   launching=true;$('#playBtn').disabled=true;$('#playBtn').textContent='INICIANDO...';$('#topPlay').disabled=true;
-  try{addLog('— '+new Date().toLocaleTimeString()+' —');await inv('launch',{profileId:S.active})}
+  try{addLog('— '+new Date().toLocaleTimeString()+' —');await inv('cosmetics:set',{profileId:S.active,cape:cosm.cape});await inv('launch',{profileId:S.active})}
   catch(e){const m=e.message.replace(/^Error invoking remote method '[^']*': Error: /,'');addLog('Error: '+m);$('#pillText').textContent='Error: '+m;$('#pillDot').style.background='#ef4444';toast('⚠ '+m,8000)}
   launching=false;$('#playBtn').disabled=false;$('#playBtn').textContent='JUGAR';$('#topPlay').disabled=false;
 }
@@ -299,6 +300,14 @@ $('#chkBtn').onclick=()=>safe(async()=>{toast('Comprobando...');const r=await in
 $('#updBtn').onclick=()=>safe(async()=>{await inv('mods:update',{profileId:S.active,updates:pending});pending=[];$('#updBtn').classList.add('hide');toast('Mods actualizados');loadInstalled()});
 $('#impBtn').onclick=()=>safe(async()=>{const n=await inv('mods:import',{profileId:S.active});if(n)toast(n+' mod(s) importados');loadInstalled()});
 
+// ---------- mods instalados (pestaña Perfil) ----------
+async function loadPlayerMods(){const p=cur();if(!p)return;const box=$('#pMods');
+  try{const l=await inv('mods:list',{profileId:p.id});
+   $('#pModsCount').textContent='· '+l.length+' mod(s) en '+p.name+' ('+p.version+' '+p.loader+')';
+   box.innerHTML=l.map(m=>`<div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);${m.enabled?'':'opacity:.5'}"><div style="flex:1;min-width:0"><b>${esc(m.title)}</b> <span class="dim">${esc(m.version)}</span></div>${m.tracked?'':'<span class="pill2">manual</span>'}<button class="btn g" data-f="${esc(m.file)}">${m.enabled?'Desactivar':'Activar'}</button></div>`).join('')||'<div class="dim">Este perfil aún no tiene mods. Ve a la pestaña Mods para instalar.</div>'
+  }catch(e){box.textContent='No se pudo leer la lista de mods'}}
+$('#pMods').onclick=e=>safe(async()=>{const b=e.target.closest('button');if(!b)return;await inv('mods:toggle',{profileId:S.active,file:b.dataset.f});loadPlayerMods()});
+
 // ---------- cuentas ----------
 async function loadAccounts(){S.accounts=await inv('accounts:list');renderHome();
   $('#accList').innerHTML=S.accounts.map(x=>`<div class="card item"><div><b>${esc(x.name)}</b> ${x.active?'<span class="pill2">activa</span>':''}</div>
@@ -370,7 +379,7 @@ async function loadSkin(){const act=S.accounts.find(a=>a.active);skinCanvas=null
   rebuildPlayers()}
 function renderCosm(){const items=[{id:'none',n:'Sin capa',d:'Solo tu skin'},{id:'ghost',n:'Capa Fantasma',d:'Animada · exclusiva',g:1},{n:'Alas de sombra',d:'Próximamente',off:1},{n:'Halo espectral',d:'Próximamente',off:1},{n:'Estela de partículas',d:'Próximamente',off:1}];
   $('#cosm').innerHTML=items.map(i=>`<div class="cc ${i.off?'off':''} ${cosm.cape===i.id?'on':''}" data-id="${i.id||''}"><canvas width="100" height="160" ${i.g?'data-ghost="1"':''}></canvas><b>${i.n}</b><span>${i.d}</span></div>`).join('')}
-$('#cosm').onclick=e=>{const c=e.target.closest('.cc');if(!c||c.classList.contains('off'))return;cosm.cape=c.dataset.id;saveCosm();renderCosm()};
+$('#cosm').onclick=e=>{const c=e.target.closest('.cc');if(!c||c.classList.contains('off'))return;cosm.cape=c.dataset.id;saveCosm();renderCosm();if(S.active)inv('cosmetics:set',{profileId:S.active,cape:cosm.cape}).catch(()=>{})};
 $('#c-rot').onchange=e=>{cosm.rotate=e.target.checked;saveCosm()};$('#c-anim').onchange=e=>{cosm.anim=e.target.checked;saveCosm()};
 
 // ---------- bienvenida ----------

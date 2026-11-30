@@ -138,6 +138,13 @@ const H = {
   },
   "app:openLogs": async () => shell.openPath(paths.logs()),
 
+  "cosmetics:set": async (a) => {
+    const p = prof(a.profileId);
+    const d = path.join(p.dir, "config", "ghostclient");
+    fs.mkdirSync(d, { recursive: true });
+    fs.writeFileSync(path.join(d, "cosmetics.json"), JSON.stringify({ cape: a.cape === "ghost" ? "ghost" : "none" }));
+  },
+
   launch: async (a, sender) => launch(a.profileId, sender),
   "history:list": async () => store.load().history
 };
