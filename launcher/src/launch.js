@@ -9,6 +9,7 @@ const loaders = require("./loaders");
 const components = require("./components");
 
 let manifest;
+let current = null;
 async function versionMeta(id) {
   manifest ??= await getJson("https://launchermeta.mojang.com/mc/game/version_manifest_v2.json");
   const v = manifest.versions.find(x => x.id === id);
@@ -66,8 +67,10 @@ async function launch(profileId, sender) {
   });
   const proc = await l.launch(opts);
   if (!proc) throw new Error("No se pudo iniciar el proceso del juego");
+  current = proc;
+  proc.on("close", () => { if (current === proc) current = null; });
   sender.send("status", { text: "Minecraft en ejecución", pct: 100 });
   return "Iniciando " + p.name;
 }
 
-module.exports = { launch };
+module.exports = { launch, versionMeta, getCurrent: () => current, stop: () => { if (current) current.kill(); } };

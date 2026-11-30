@@ -142,6 +142,9 @@ const H = {
   "history:list": async () => store.load().history
 };
 
+Object.assign(H, require("./boost").handlers);
+Object.assign(H, require("./share").handlers);
+
 for (const [ch, fn] of Object.entries(H)) {
   ipcMain.handle(ch, async (e, a) => {
     try { return await fn(a, e.sender); }

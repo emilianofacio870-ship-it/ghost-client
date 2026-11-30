@@ -1,7 +1,7 @@
 {
   "name": "ghost-client",
   "productName": "Ghost Client",
-  "version": "1.2.1",
+  "version": "1.2.3",
   "description": "Ghost Client - launcher de Minecraft Java",
   "author": "Ghost Client",
   "main": "main.js",
@@ -36,7 +36,9 @@
       "index.html",
       "app-config.json",
       "src/**/*",
-      "build/icon.png"
+      "build/icon.png",
+      "ui-boost.js",
+      "ui-share.js"
     ],
     "extraResources": [
       {

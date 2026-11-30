@@ -27,6 +27,7 @@ public class GhostClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (guiKey.wasPressed()) mc.setScreen(new ClickGuiScreen());
+            PerfStats.tick(mc);
             ModuleManager.tick(mc);
         });
 

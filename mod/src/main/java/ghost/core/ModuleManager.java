@@ -59,6 +59,9 @@ public class ModuleManager {
         }));
         all.add(new TextHud("Potion Effects", "Efectos activos", mc -> mc.player.getStatusEffects().stream()
             .map(e -> e.getEffectType().value().getName().getString() + " " + (e.getAmplifier() + 1) + " " + (e.getDuration() / 20) + "s").toList()));
+        all.add(new TextHud("Performance", "FPS promedio, mínimo, máximo y estabilidad", mc -> List.of(
+            "FPS prom " + Math.round(PerfStats.avg()) + " · mín " + PerfStats.min() + " · máx " + PerfStats.max(),
+            "1% low " + PerfStats.low1() + " · estab " + PerfStats.stability() + "%")));
         all.add(new Keystrokes());
         all.add(new ArmorHud());
         // Extras

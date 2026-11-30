@@ -5,7 +5,7 @@
 *{box-sizing:border-box}
 body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:#fff;display:flex;height:100vh;overflow:hidden;user-select:none}
 .hide{display:none!important}
-#side{width:92px;background:#0b0b17;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:4px;z-index:3}
+#side{overflow-y:auto;width:92px;background:#0b0b17;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:4px;z-index:3}
 #side .logo{width:46px;height:46px;margin-bottom:14px}
 .nav{width:76px;background:none;border:0;color:var(--dim);padding:10px 0;border-radius:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;transition:.18s}
 .nav span{font-size:20px}.nav:hover{background:#1a1a33;color:#fff}.nav.on{background:linear-gradient(180deg,#8b5cf6,#6d3fe0);color:#fff;box-shadow:0 6px 20px #8b5cf655}
@@ -81,6 +81,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:9px;borde
  <button class="nav" data-p="installs"><span>🗂️</span>Perfiles</button>
  <button class="nav" data-p="downloads"><span>⬇️</span>Descargas</button>
  <button class="nav" data-p="console"><span>🖥️</span>Consola</button>
+ <button class="nav" data-p="boost"><span>⚡</span>Boost</button>
  <button class="nav" data-p="accounts" style="margin-top:auto"><span>🔑</span>Cuentas</button>
  <button class="nav" data-p="settings"><span>⚙️</span>Ajustes</button>
 </div>
@@ -132,7 +133,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:9px;borde
   <label>Ancho<input type="number" id="pf-w" style="width:85px"></label><label>Alto<input type="number" id="pf-h" style="width:85px"></label>
   <label class="chk"><input type="checkbox" id="pf-fs"> Pantalla completa</label><label class="chk"><input type="checkbox" id="pf-gc" checked> Ghost Client (mod)</label></div>
   <div class="row" style="margin-top:12px"><label style="flex:1">Ruta de Java (vacío = automático)<input type="text" id="pf-java"></label><label style="flex:1">Argumentos JVM<input type="text" id="pf-jvm" placeholder="-XX:+UseG1GC"></label></div>
-  <div class="row" style="margin-top:14px"><button class="btn" id="pf-save">Guardar</button><button class="btn g" id="pf-new">Nuevo perfil</button><button class="btn g" id="pf-import">Importar pack</button></div></div>
+  <div class="row" style="margin-top:14px"><button class="btn" id="pf-save">Guardar</button><button class="btn g" id="pf-new">Nuevo perfil</button><button class="btn g" id="pf-import">Importar pack</button><button class="btn g" id="pf-code">Importar código</button></div></div>
  <div id="profileList"></div></section>
 
 <section class="page hide" id="pg-downloads">
@@ -172,7 +173,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:9px;borde
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],inv=api.invoke;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const TITLES={home:'Inicio',player:'Perfil y cosméticos',mods:'Mods',installs:'Perfiles de juego',downloads:'Descargas',console:'Consola / Diagnóstico',accounts:'Cuentas',settings:'Ajustes'};
+const TITLES={home:'Inicio',player:'Perfil y cosméticos',mods:'Mods',installs:'Perfiles de juego',downloads:'Descargas',console:'Consola / Diagnóstico',boost:'Ghost Boost',accounts:'Cuentas',settings:'Ajustes'};
 let S={profiles:[],active:null,versions:[],accounts:[]},editing=null,offset=0,pending=[],launching=false,skinData=null;
 const cur=()=>S.profiles.find(p=>p.id===S.active);
 const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
@@ -186,7 +187,7 @@ function setPage(p){
   $$('.page').forEach(e=>e.classList.toggle('hide',e.id!=='pg-'+(p==='installs'?'installs':p)));
   $$('#side .nav').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
   $('#title').textContent=TITLES[p];$('#topPlay').classList.toggle('hide',p==='home');
-  if(p==='mods')loadInstalled();if(p==='accounts')loadAccounts();if(p==='downloads')renderDownloads();if(p==='console')renderConsole();
+  if(p==='mods')loadInstalled();if(p==='accounts')loadAccounts();if(p==='downloads')renderDownloads();if(p==='console')renderConsole();if(p==='boost'&&window.boostOpen)boostOpen();
 }
 $$('#side .nav').forEach(b=>b.onclick=()=>setPage(b.dataset.p));
 
@@ -265,10 +266,11 @@ function fillForm(p){editing=p?p.id:null;$('#pf-name').value=p?.name||'';$('#pf-
   $('#pf-java').value=p?.javaPath||'';$('#pf-jvm').value=p?.jvmArgs||'';$('#pf-gc').checked=p?p.ghostClient!==false:true}
 function renderProfiles(){$('#profileList').innerHTML=S.profiles.map(p=>`<div class="card item"><div><b>${esc(p.name)}</b> ${p.id===S.active?'<span class="pill2">activo</span>':''}
  <div class="dim">${p.version} · ${p.loader} · ${p.ram} GB</div></div><div class="row"><button class="btn g" data-a="use" data-id="${p.id}">Usar</button><button class="btn g" data-a="edit" data-id="${p.id}">Editar</button>
- <button class="btn g" data-a="dup" data-id="${p.id}">Duplicar</button><button class="btn g" data-a="exp" data-id="${p.id}">Exportar</button><button class="btn r" data-a="del" data-id="${p.id}">Eliminar</button></div></div>`).join('')}
+ <button class="btn g" data-a="dup" data-id="${p.id}">Duplicar</button><button class="btn g" data-a="code" data-id="${p.id}">Código</button><button class="btn g" data-a="exp" data-id="${p.id}">Exportar</button><button class="btn r" data-a="del" data-id="${p.id}">Eliminar</button></div></div>`).join('')}
 $('#profileList').onclick=e=>safe(async()=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.id,a=b.dataset.a;
   if(a==='use')await inv('profiles:select',id);if(a==='edit')fillForm(S.profiles.find(p=>p.id===id));
   if(a==='dup'){await inv('profiles:duplicate',id);toast('Perfil duplicado')}
+  if(a==='code'){window.shareExport(id);return}
   if(a==='exp'){const f=await inv('profiles:export',id);if(f)toast('Exportado: '+f)}
   if(a==='del'&&confirm('¿Eliminar el perfil? (tus mundos no se borran)'))await inv('profiles:delete',id);await refresh()});
 $('#pf-save').onclick=()=>safe(async()=>{await inv('profiles:save',{id:editing,name:$('#pf-name').value,version:$('#pf-version').value,loader:$('#pf-loader').value,ram:$('#pf-ram').value,
@@ -390,4 +392,4 @@ $('#showWelcome').onclick=()=>startOnboarding(true);
   $('#pf-version').innerHTML=S.versions.map(v=>`<option>${v}</option>`).join('');
   await refresh();fillForm(null);renderCosm();loadNews();await loadSkin();requestAnimationFrame(loop);await startOnboarding();
 })();
-</script></body></html>
+</script><script src="ui-boost.js"></script><script src="ui-share.js"></script></body></html>

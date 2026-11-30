@@ -47,6 +47,12 @@ async function install(p, projectId, onProgress, seen = new Set()) {
   return done;
 }
 
+async function compat(p, slug) {
+  const versions = await getJson(`${API}/project/${slug}/version?game_versions=${enc([p.version])}&loaders=${enc([p.loader])}`);
+  if (!versions.length) return { ok: false };
+  return { ok: true, version: versions[0].version_number };
+}
+
 function list(p) {
   const meta = readMeta(p);
   if (!fs.existsSync(modsDir(p))) return [];
@@ -112,4 +118,4 @@ async function applyUpdates(p, updates, onProgress) {
   writeMeta(p, meta);
 }
 
-module.exports = { search, install, list, toggle, remove, importJar, checkUpdates, applyUpdates, readMeta, writeMeta };
+module.exports = { compat, search, install, list, toggle, remove, importJar, checkUpdates, applyUpdates, readMeta, writeMeta };
