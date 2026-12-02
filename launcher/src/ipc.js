@@ -142,7 +142,50 @@ const H = {
     const p = prof(a.profileId);
     const d = path.join(p.dir, "config", "ghostclient");
     fs.mkdirSync(d, { recursive: true });
-    fs.writeFileSync(path.join(d, "cosmetics.json"), JSON.stringify({ cape: a.cape === "ghost" ? "ghost" : "none" }));
+    const eq = a.equipment && typeof a.equipment === "object" ? a.equipment : {};
+    const op = a.options && typeof a.options === "object" ? a.options : {};
+    fs.writeFileSync(path.join(d, "cosmetics.json"), JSON.stringify({ equipment: eq, options: { showMine: op.showMine !== false, showOthers: op.showOthers !== false, sync: op.sync !== false } }));
+    let server = "";
+    try { server = String(require("../app-config.json").cosmeticsServer || "").trim(); } catch {}
+    fs.writeFileSync(path.join(d, "server.txt"), /^https?:\/\//.test(server) ? server : "");   // vacío = sin sincronización
+    // cosméticos añadidos por el usuario: se copian a la carpeta del juego
+    const ext = path.join(paths.base(), "cosmetics"), dst = path.join(d, "cosmetics");
+    if (fs.existsSync(ext)) {
+      fs.mkdirSync(dst, { recursive: true });
+      for (const f of fs.readdirSync(ext)) if (/^[A-Za-z0-9_-]{1,40}\.(json|png)$/.test(f)) fs.copyFileSync(path.join(ext, f), path.join(dst, f));
+    }
+  },
+  "cosmetics:catalog": async () => {
+    const dir = path.join(paths.base(), "cosmetics"), out = [], CATS = ["cape", "mask", "head", "wings", "back", "aura", "particles", "pet"];
+    if (!fs.existsSync(dir)) return out;
+    for (const f of fs.readdirSync(dir)) {
+      if (!/^[A-Za-z0-9_-]{1,40}\.json$/.test(f)) continue;
+      try {
+        const raw = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"));
+        for (const it of Array.isArray(raw) ? raw : [raw]) {
+          if (!it || !/^[a-z0-9_-]{1,40}$/.test(it.id) || !CATS.includes(it.cat) || !/^[A-Za-z0-9_-]{1,40}$/.test(it.tex)) continue;
+          const png = path.join(dir, it.tex + ".png");
+          if (!fs.existsSync(png)) continue;
+          out.push({ id: it.id, name: String(it.name || it.id).slice(0, 40), cat: it.cat, tex: it.tex, rarity: ["common", "rare", "epic", "legendary"].includes(it.rarity) ? it.rarity : "common",
+            desc: String(it.desc || "").slice(0, 120), cols: Math.max(1, Math.min(8, it.cols | 0 || 1)), rows: Math.max(1, Math.min(8, it.rows | 0 || 1)), fps: Math.max(1, Math.min(30, +it.fps || 8)),
+            tint: !!it.tint, shape: it.shape, fx: it.fx, c1: /^#[0-9a-fA-F]{6}$/.test(it.c1) ? it.c1 : "#FFFFFF", c2: /^#[0-9a-fA-F]{6}$/.test(it.c2) ? it.c2 : "#8B5CF6",
+            dataUrl: "data:image/png;base64," + fs.readFileSync(png).toString("base64") });
+        }
+      } catch (e) { log("cosmetics catalog " + f + ": " + e.message); }
+    }
+    return out;
+  },
+  "cosmetics:openDir": async () => {
+    const dir = path.join(paths.base(), "cosmetics");
+    fs.mkdirSync(dir, { recursive: true });
+    const readme = path.join(dir, "LEEME.txt");
+    if (!fs.existsSync(readme)) fs.writeFileSync(readme, "Para añadir un cosmético nuevo, pon aquí DOS archivos con el mismo nombre base:\r\n  micapa.json  y  micapa.png\r\n\r\nEjemplo de micapa.json:\r\n{\r\n  \"id\": \"micapa\", \"name\": \"Mi Capa\", \"cat\": \"cape\", \"tex\": \"micapa\", \"rarity\": \"epic\",\r\n  \"desc\": \"Mi diseño\", \"cols\": 4, \"rows\": 2, \"fps\": 8, \"tint\": false\r\n}\r\n\r\ncat: cape, mask, head, wings, back, aura, particles, pet\r\nEl PNG es una hoja de fotogramas (cols x rows). Capa: cada fotograma 100x160. Reinicia Ghost Client para verlo.\r\nOtros jugadores solo lo verán si también tienen estos mismos archivos.\r\n");
+    return shell.openPath(dir);
+  },
+  "cosmetics:info": async () => {
+    let server = "";
+    try { server = String(require("../app-config.json").cosmeticsServer || "").trim(); } catch {}
+    return { server: /^https?:\/\//.test(server) ? server : "" };
   },
 
   launch: async (a, sender) => launch(a.profileId, sender),

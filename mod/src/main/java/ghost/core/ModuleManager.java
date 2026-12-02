@@ -40,7 +40,7 @@ public class ModuleManager {
         reg(new AutoTotem(), Items.TOTEM_OF_UNDYING, false, true);
 
         // ---- Visuals ----
-        reg(new GhostCape(), Items.PHANTOM_MEMBRANE, true, false);
+        reg(new Cosmetics(), Items.PHANTOM_MEMBRANE, true, false);
         reg(new Fullbright(), Items.TORCH, false, false);
         reg(new Zoom(), Items.SPYGLASS, true, true);
         reg(new Hitboxes(), Items.SHIELD, false, true);

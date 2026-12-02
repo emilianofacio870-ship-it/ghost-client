@@ -2,6 +2,11 @@
   "required": false,
   "package": "ghost.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["InGameHudMixin"],
-  "injectors": { "defaultRequire": 0 }
+  "client": [
+    "InGameHudMixin",
+    "PlayerListHudMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
 }

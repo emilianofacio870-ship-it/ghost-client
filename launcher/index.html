@@ -226,7 +226,7 @@ async function play(){
   if(launching)return;
   if(!S.accounts.length){toast('Primero inicia sesión con tu cuenta Microsoft');setPage('accounts');return}
   launching=true;$('#playBtn').disabled=true;$('#playBtn').textContent='INICIANDO...';$('#topPlay').disabled=true;
-  try{addLog('— '+new Date().toLocaleTimeString()+' —');await inv('cosmetics:set',{profileId:S.active,cape:cosm.cape});await inv('launch',{profileId:S.active})}
+  try{addLog('— '+new Date().toLocaleTimeString()+' —');if(window.cosmSync)await window.cosmSync();await inv('launch',{profileId:S.active})}
   catch(e){const m=e.message.replace(/^Error invoking remote method '[^']*': Error: /,'');addLog('Error: '+m);$('#pillText').textContent='Error: '+m;$('#pillDot').style.background='#ef4444';toast('⚠ '+m,8000)}
   launching=false;$('#playBtn').disabled=false;$('#playBtn').textContent='JUGAR';$('#topPlay').disabled=false;
 }
@@ -401,4 +401,4 @@ $('#showWelcome').onclick=()=>startOnboarding(true);
   $('#pf-version').innerHTML=S.versions.map(v=>`<option>${v}</option>`).join('');
   await refresh();fillForm(null);renderCosm();loadNews();await loadSkin();requestAnimationFrame(loop);await startOnboarding();
 })();
-</script><script src="ui-boost.js"></script><script src="ui-share.js"></script></body></html>
+</script><script src="cosmetics/catalog.js"></script><script src="ui-boost.js"></script><script src="ui-share.js"></script><script src="ui-cosmetics.js"></script></body></html>
