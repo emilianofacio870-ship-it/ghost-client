@@ -1,5 +1,6 @@
 package ghost.cosmetics;
 
+import ghost.core.Compat;
 import ghost.modules.Cosmetics;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
@@ -103,7 +104,7 @@ public class CosmeticsRenderer {
         double vf = (vx * c.f.x + vz * c.f.z) * 20, vr = (vx * c.r.x + vz * c.r.z) * 20;
         st.speed = Math.hypot(vx, vz) * 20; st.air = !pl.isOnGround();
         float tBack = (float) (Math.max(0, vf) * 0.09 + Math.abs(vr) * 0.03), tSide = (float) (-vr * 0.045), tLift = 0f;
-        if (pl.isGliding()) { tBack = 1.0f; tLift = 0.3f; }
+        if (Compat.gliding(pl)) { tBack = 1.0f; tLift = 0.3f; }
         else if (vy < -0.1) { tBack += 0.25f; tLift = (float) Math.min(0.4, -vy * 0.8); }
         else if (vy > 0.1) tBack -= 0.1f;
         float k = 1f - (float) Math.exp(-c.dt * 6f);
@@ -143,8 +144,8 @@ public class CosmeticsRenderer {
     // ------------------------------------------------------------------ capa
     private static void cape(Ctx c, VertexConsumer vc, Catalog.Item it, Equipment.Slot s) {
         State st = c.st;
-        double time = c.time * s.speed, len = 1.0 * s.size, wid = 0.66 * s.size;
-        Vec3d base = c.pos.add(0, 1.38 - (c.sneak ? 0.25 : 0.0), 0).subtract(c.f.multiply(c.sneak ? 0.28 : 0.17));
+        double time = c.time * s.speed, len = 1.04 * s.size, wid = 0.70 * s.size;   // un poco más grande que la capa oficial para cubrirla
+        Vec3d base = c.pos.add(0, 1.38 - (c.sneak ? 0.25 : 0.0), 0).subtract(c.f.multiply(c.sneak ? 0.31 : 0.20));
         int N = 12;
         Vec3d[] L = new Vec3d[N + 1], R = new Vec3d[N + 1];
         for (int i = 0; i <= N; i++) {
@@ -244,7 +245,7 @@ public class CosmeticsRenderer {
         State st = c.st;
         double time = c.time * s.speed, flap = 0.5 + 0.5 * Math.sin(time * 2.6);
         double moving = Math.min(1.0, st.speed * 0.25);
-        double open = c.pl.isGliding() ? 1.0 : Math.min(1.0, 0.22 + 0.3 * flap * (0.35 + moving) + (st.air ? 0.3 : 0.0));
+        double open = Compat.gliding(c.pl) ? 1.0 : Math.min(1.0, 0.22 + 0.3 * flap * (0.35 + moving) + (st.air ? 0.3 : 0.0));
         double fold = 1.0 - open;
         Vec3d anchor = c.pos.add(0, c.sneak ? 1.15 : 1.38, 0).subtract(c.f.multiply(0.17));
         double L = 0.95 * s.size, Hh = 0.9 * s.size;

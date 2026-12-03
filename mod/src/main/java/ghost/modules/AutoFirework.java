@@ -1,5 +1,6 @@
 package ghost.modules;
 
+import ghost.core.Compat;
 import ghost.core.Module;
 import ghost.core.Setting;
 import net.minecraft.client.MinecraftClient;
@@ -14,7 +15,7 @@ public class AutoFirework extends Module {
     public AutoFirework() { super("Firework", Category.EXTRAS, "Usa un cohete automáticamente mientras planeas con elytra"); }
 
     @Override public void onTick(MinecraftClient mc) {
-        if (!mc.player.isGliding() || mc.currentScreen != null) { ticks = 0; return; }
+        if (!Compat.gliding(mc.player) || mc.currentScreen != null) { ticks = 0; return; }
         if (++ticks < interval.i()) return;
         if (mc.player.getVelocity().length() * 20 > maxSpeed.num) return;
         ticks = 0;

@@ -248,7 +248,7 @@ function renderHome(){
   $('#h-ver').innerHTML=S.versions.map(v=>`<option ${v===p.version?'selected':''}>${v}</option>`).join('');
   $('#h-ram').value=p.ram;$('#h-ramv').textContent=p.ram+' GB';
   const gc=p.loader==='fabric'&&p.ghostClient!==false;
-  $('#h-hint').textContent=gc?(p.version==='1.21.4'?'Ghost Client incluido en esta versión':'Ghost Client aún no está disponible para '+p.version):'Sin Ghost Client en este perfil';
+  $('#h-hint').textContent=gc?(['1.21','1.21.1','1.21.2','1.21.3','1.21.4'].includes(p.version)?'Ghost Client incluido en esta versión':'Ghost Client está disponible para 1.21 a 1.21.4 (en '+p.version+' juegas sin él)'):'Sin Ghost Client en este perfil';
   $('#modCtx').textContent=p.loader==='vanilla'?'Este perfil es vanilla: elige un loader para usar mods.':`Filtrando por Minecraft ${p.version} · ${p.loader}`;
   $('#pName').textContent=act?act.name:'Jugador';$('#pAcc').textContent=act?'Cuenta Microsoft conectada':'Sin cuenta conectada';
   $('#accLabel')&&0;

@@ -11,7 +11,7 @@ public abstract class Module {
 
     public final String name, desc;
     public final Category category;
-    public boolean enabled, holdMode, isNew, pvp, favorite;
+    public boolean enabled, holdMode, isNew, pvp, favorite, hidden;
     public int key = -1;
     public Item icon = Items.PAPER;
     public final List<Setting> settings = new ArrayList<>();

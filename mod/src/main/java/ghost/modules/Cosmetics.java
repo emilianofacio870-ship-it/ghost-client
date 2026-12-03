@@ -2,6 +2,9 @@ package ghost.modules;
 
 import ghost.core.Module;
 import ghost.core.Setting;
+import ghost.cosmetics.LocalCosmetics;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.entity.player.PlayerModelPart;
 
 /** Ajustes globales de los cosméticos (los diseños se eligen en el launcher > Perfil). */
 public class Cosmetics extends Module {
@@ -20,11 +23,30 @@ public class Cosmetics extends Module {
     public final Setting particles = bool("Particles", true);
     public final Setting pets = bool("Pets", true);
     public final Setting quality = sel("Quality", 1, "Low", "Medium", "High");
+    public final Setting hideVanilla = bool("Hide vanilla cape when a Ghost cape is equipped", true);
+    private boolean vanillaHidden, vanillaWas;
 
     public Cosmetics() {
         super("Cosmetics", Category.VISUALS, "Capas, máscaras, coronas, alas, auras y mascotas");
         INSTANCE = this;
         enabled = true;
+    }
+
+    /** Si llevas una capa Ghost, se oculta la capa oficial (se restaura al quitarla o al cerrar el juego). */
+    @Override public void onTickAlways(MinecraftClient mc) {
+        if (mc.player == null) return;
+        boolean want = enabled && hideVanilla.on && showMine.on && capes.on && LocalCosmetics.mine.slots.containsKey("cape");
+        if (want && !vanillaHidden) {
+            vanillaWas = mc.options.isPlayerModelPartEnabled(PlayerModelPart.CAPE);
+            if (vanillaWas) mc.options.setPlayerModelPart(PlayerModelPart.CAPE, false);
+            vanillaHidden = true;
+        } else if (!want && vanillaHidden) restoreVanillaCape(mc);
+    }
+
+    public void restoreVanillaCape(MinecraftClient mc) {
+        if (!vanillaHidden) return;
+        if (vanillaWas && mc != null && mc.options != null) mc.options.setPlayerModelPart(PlayerModelPart.CAPE, true);
+        vanillaHidden = false;
     }
 
     public boolean allows(String cat) {

@@ -35,9 +35,9 @@ public class ModuleManager {
 
     public static void init() {
         // ---- PvP / combate (solo singleplayer o servidores autorizados) ----
-        reg(new AimAssist(), Items.BOW, false, true);
-        reg(new TriggerBot(), Items.CROSSBOW, false, true);
-        reg(new AutoTotem(), Items.TOTEM_OF_UNDYING, false, true);
+        reg(new AimAssist(), Items.BOW, false, true).hidden = true;
+        reg(new TriggerBot(), Items.CROSSBOW, false, true).hidden = true;
+        reg(new AutoTotem(), Items.TOTEM_OF_UNDYING, false, true).hidden = true;
 
         // ---- Visuals ----
         reg(new Cosmetics(), Items.PHANTOM_MEMBRANE, true, false);
@@ -45,8 +45,8 @@ public class ModuleManager {
         reg(new Zoom(), Items.SPYGLASS, true, true);
         reg(new Hitboxes(), Items.SHIELD, false, true);
         reg(new BlockOverlay(), Items.GLASS, true, false);
-        reg(new PlayerEsp(), Items.PLAYER_HEAD, false, false);
-        reg(new ItemEsp(), Items.GLOW_ITEM_FRAME, false, false);
+        reg(new PlayerEsp(), Items.PLAYER_HEAD, false, false).hidden = true;
+        reg(new ItemEsp(), Items.GLOW_ITEM_FRAME, false, false).hidden = true;
 
         // ---- HUD ----
         TextHud fps = new TextHud("FPS", "Fotogramas por segundo", (mc, s) -> {

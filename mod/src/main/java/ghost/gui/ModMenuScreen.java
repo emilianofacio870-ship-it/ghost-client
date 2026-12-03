@@ -27,13 +27,17 @@ public class ModMenuScreen extends Screen {
     private int scroll, maxScroll, gy, gh;
     private String query = "";
     private boolean focus;
+    private final boolean secret;
 
-    public ModMenuScreen() { super(Text.literal("Ghost Client")); }
+    public ModMenuScreen() { this(false); }
+    /** secret = true abre el panel LABS (Shift izq + R) con los módulos de entrenamiento/pruebas. */
+    public ModMenuScreen(boolean secret) { super(Text.literal("Ghost Client")); this.secret = secret; }
 
     private List<Module> visible() {
         List<Module> out = new ArrayList<>();
         String q = query.toLowerCase();
         for (Module m : ModuleManager.all) {
+            if (m.hidden != secret) continue;
             boolean ok = switch (tab) {
                 case 1 -> m.isNew;
                 case 2 -> m.category == Module.Category.HUD;
@@ -79,7 +83,7 @@ public class ModMenuScreen extends Screen {
 
         // ---- barra superior ----
         int x = px, ty = 12;
-        x = pill(ctx, x, ty, "MOD MENU", true, "none");
+        x = pill(ctx, x, ty, secret ? "LABS" : "MOD MENU", true, "none");
         x = pill(ctx, x + 4, ty, "HUD EDITOR", false, "editor");
         x = pill(ctx, x + 4, ty, "PROFILE: " + Config.profile, false, "profile");
         x = pill(ctx, x + 4, ty, "THEME: " + Theme.NAMES[Theme.index], false, "theme");

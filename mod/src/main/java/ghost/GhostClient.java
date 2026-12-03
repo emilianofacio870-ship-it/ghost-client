@@ -18,6 +18,7 @@ import org.lwjgl.glfw.GLFW;
 
 public class GhostClient implements ClientModInitializer {
     private static KeyBinding guiKey;
+    private static boolean wasCombo;
 
     @Override
     public void onInitializeClient() {
@@ -33,6 +34,10 @@ public class GhostClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (guiKey.wasPressed()) mc.setScreen(new ModMenuScreen());
+            long wh = mc.getWindow().getHandle();
+            boolean combo = InputUtil.isKeyPressed(wh, GLFW.GLFW_KEY_LEFT_SHIFT) && InputUtil.isKeyPressed(wh, GLFW.GLFW_KEY_R);
+            if (combo && !wasCombo && mc.currentScreen == null && mc.player != null) mc.setScreen(new ModMenuScreen(true));
+            wasCombo = combo;
             PerfStats.tick(mc);
             CosmeticsSync.tick(mc);
             ModuleManager.tick(mc);
@@ -49,6 +54,9 @@ public class GhostClient implements ClientModInitializer {
             }
         });
 
-        ClientLifecycleEvents.CLIENT_STOPPING.register(c -> Config.save());
+        ClientLifecycleEvents.CLIENT_STOPPING.register(c -> {
+            if (ghost.modules.Cosmetics.INSTANCE != null) ghost.modules.Cosmetics.INSTANCE.restoreVanillaCape(c);
+            Config.save();
+        });
     }
 }
