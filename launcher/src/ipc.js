@@ -194,6 +194,7 @@ const H = {
 
 Object.assign(H, require("./boost").handlers);
 Object.assign(H, require("./share").handlers);
+Object.assign(H, require("./diag").handlers);
 
 for (const [ch, fn] of Object.entries(H)) {
   ipcMain.handle(ch, async (e, a) => {

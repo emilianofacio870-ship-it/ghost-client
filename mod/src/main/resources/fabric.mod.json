@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "ghostclient",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "name": "Ghost Client",
   "environment": "client",
   "entrypoints": { "client": ["ghost.GhostClient"] },
