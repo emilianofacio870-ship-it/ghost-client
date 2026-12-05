@@ -51,7 +51,6 @@ public class Config {
                         case NUMBER -> s.num = st.get(s.name).getAsDouble();
                         case COLOR -> s.color = st.get(s.name).getAsInt();
                         case SELECT -> s.idx = Math.max(0, Math.min(Math.max(0, s.options.length - 1), st.get(s.name).getAsInt()));
-                        case TEXT -> s.text = st.get(s.name).getAsString();
                     }
                 }
             }
@@ -74,7 +73,6 @@ public class Config {
                         case NUMBER -> st.addProperty(s.name, s.num);
                         case COLOR -> st.addProperty(s.name, s.color);
                         case SELECT -> st.addProperty(s.name, s.idx);
-                        case TEXT -> st.addProperty(s.name, s.text);
                     }
                 }
                 o.add("settings", st);

@@ -1,7 +1,7 @@
 {
   "name": "ghost-client",
   "productName": "Ghost Client",
-  "version": "1.6.1",
+  "version": "1.6.2",
   "description": "Ghost Client - launcher de Minecraft Java",
   "author": "Ghost Client",
   "main": "main.js",

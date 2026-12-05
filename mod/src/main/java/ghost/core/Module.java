@@ -24,7 +24,6 @@ public abstract class Module {
     public Setting num(String n, double d, double a, double b, double step) { return add(Setting.number(n, d, a, b, step)); }
     public Setting color(String n, int c) { return add(Setting.color(n, c)); }
     public Setting sel(String n, int d, String... o) { return add(Setting.select(n, d, o)); }
-    public Setting txt(String n, String d) { return add(Setting.text(n, d)); }
     public Setting get(String n) {
         for (Setting s : settings) if (s.name.equals(n)) return s;
         throw new IllegalArgumentException("Setting no existe: " + n);
@@ -32,9 +31,6 @@ public abstract class Module {
     public void resetSettings() { for (Setting s : settings) s.reset(); }
 
     public boolean isHold() { return holdMode; }
-    /** true = la tecla del módulo ejecuta una acción (onKeyPress) en vez de activar/desactivar. */
-    public boolean isAction() { return false; }
-    public void onKeyPress(MinecraftClient mc) {}
     public void setEnabled(boolean e) {
         if (e == enabled) return;
         enabled = e;

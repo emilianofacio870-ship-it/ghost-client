@@ -2,12 +2,8 @@ package ghost;
 
 import ghost.core.*;
 import ghost.core.Module;
-import ghost.chat.ChatHooks;
 import ghost.gui.ModMenuScreen;
-import ghost.hud.ExtraHuds;
 import ghost.ui.ScreenHooks;
-import ghost.modules.AutohideHud;
-import ghost.modules.DropPrevention;
 import ghost.cosmetics.Catalog;
 import ghost.cosmetics.CosmeticsSync;
 import ghost.render.WorldRender;
@@ -33,17 +29,12 @@ public class GhostClient implements ClientModInitializer {
         Authorized.load();
         Config.init();
         Catalog.load();
-        ChatHooks.init();
         ScreenHooks.init();
         CosmeticsSync.start();
         WorldRender.init();
 
         guiKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
             "Abrir Ghost Client", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, "Ghost Client"));
-
-        ClientTickEvents.START_CLIENT_TICK.register(mc -> {
-            if (ModuleManager.find("Drop Prevention") instanceof DropPrevention d) d.beforeTick(mc);
-        });
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (guiKey.wasPressed()) mc.setScreen(new ModMenuScreen());
@@ -59,7 +50,6 @@ public class GhostClient implements ClientModInitializer {
             if (combo && !wasCombo && mc.currentScreen == null && mc.player != null) mc.setScreen(new ModMenuScreen(true));
             wasCombo = combo;
             PerfStats.tick(mc);
-            CombatStats.tick(mc);
             CosmeticsSync.tick(mc);
             ModuleManager.tick(mc);
         });
@@ -68,17 +58,15 @@ public class GhostClient implements ClientModInitializer {
             MinecraftClient mc = MinecraftClient.getInstance();
             if (mc.player == null || mc.world == null || mc.options.hudHidden) return;
             Clicks.poll(mc);
-            boolean hide = AutohideHud.hiding();
             for (Module m : ModuleManager.all) {
                 if (!m.enabled) continue;
-                if (m instanceof HudModule h) { if (!hide) h.render(ctx, mc); }
+                if (m instanceof HudModule h) h.render(ctx, mc);
                 else if (m instanceof HudDrawable d) d.drawHud(ctx, mc);
             }
         });
 
         ClientLifecycleEvents.CLIENT_STOPPING.register(c -> {
             if (ghost.modules.Cosmetics.INSTANCE != null) ghost.modules.Cosmetics.INSTANCE.restoreVanillaCape(c);
-            ExtraHuds.savePlaytime();
             Config.save();
         });
     }
