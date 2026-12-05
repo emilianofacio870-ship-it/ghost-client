@@ -92,7 +92,7 @@ public class ExtraHuds {
                 String cpu = "n/a";
                 try {
                     Object os = ManagementFactory.getOperatingSystemMXBean();
-                    double v = (double) os.getClass().getMethod("getProcessCpuLoad").invoke(os);   // si el runtime no lo trae, se muestra n/a
+                    double v = (Double) os.getClass().getMethod("getProcessCpuLoad").invoke(os);   // si el runtime no lo trae, se muestra n/a
                     if (v >= 0) cpu = Math.round(v * 100) + "%";
                 } catch (Throwable ignored) {}
                 out.add("CPU (game): " + cpu);

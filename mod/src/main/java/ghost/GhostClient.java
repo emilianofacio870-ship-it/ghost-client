@@ -5,6 +5,7 @@ import ghost.core.Module;
 import ghost.chat.ChatHooks;
 import ghost.gui.ModMenuScreen;
 import ghost.hud.ExtraHuds;
+import ghost.ui.ScreenHooks;
 import ghost.modules.AutohideHud;
 import ghost.modules.DropPrevention;
 import ghost.cosmetics.Catalog;
@@ -33,6 +34,7 @@ public class GhostClient implements ClientModInitializer {
         Config.init();
         Catalog.load();
         ChatHooks.init();
+        ScreenHooks.init();
         CosmeticsSync.start();
         WorldRender.init();
 

@@ -9,7 +9,8 @@ public class CombatStats {
     public static int combo, hits;
     public static double lastReach = -1;
     public static long lastHitMs;
-    private static int targetId = -1, lastTargetHurt, lastSelfHurt;
+    private static int targetId = -1;
+    private static float lastTargetHp, lastSelfHp = -1;
     private static boolean prevAttack;
     private static long lastClick;
 
@@ -19,17 +20,18 @@ public class CombatStats {
         boolean atk = mc.options.attackKey.isPressed();
         if (atk && !prevAttack) lastClick = now;
         prevAttack = atk;
-        int hs = mc.player.hurtTime;
-        if (hs > 0 && lastSelfHurt == 0) combo = 0;           // te golpearon: el combo se corta
-        lastSelfHurt = hs;
+        float hp = mc.player.getHealth();
+        if (lastSelfHp >= 0 && hp < lastSelfHp - 0.01f) combo = 0;      // te golpearon: el combo se corta
+        lastSelfHp = hp;
         if (mc.crosshairTarget instanceof EntityHitResult ehr && ehr.getEntity() instanceof LivingEntity le) {
             int id = le.getId();
-            if (id != targetId) { targetId = id; lastTargetHurt = le.hurtTime; }
-            if (le.hurtTime > 0 && lastTargetHurt == 0 && now - lastClick < 400) {
+            float thp = le.getHealth() + le.getAbsorptionAmount();
+            if (id != targetId) { targetId = id; lastTargetHp = thp; }
+            if (thp < lastTargetHp - 0.01f && now - lastClick < 500) {
                 combo++; hits++; lastHitMs = now;
                 lastReach = mc.player.getEyePos().distanceTo(ehr.getPos());
             }
-            lastTargetHurt = le.hurtTime;
+            lastTargetHp = thp;
         }
         if (combo > 0 && now - lastHitMs > 4000) combo = 0;
     }

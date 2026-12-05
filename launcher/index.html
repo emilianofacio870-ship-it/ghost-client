@@ -247,8 +247,11 @@ function renderHome(){
   $('#h-vers').innerHTML=RECENT.filter(v=>S.versions.includes(v)).map(v=>`<button data-v="${v}" class="${v===p.version?'on':''}">${v}</button>`).join('');
   $('#h-ver').innerHTML=S.versions.map(v=>`<option ${v===p.version?'selected':''}>${v}</option>`).join('');
   $('#h-ram').value=p.ram;$('#h-ramv').textContent=p.ram+' GB';
-  const gc=p.loader==='fabric'&&p.ghostClient!==false;
-  $('#h-hint').textContent=gc?(['1.21','1.21.1','1.21.2','1.21.3','1.21.4'].includes(p.version)?'Ghost Client incluido en esta versión':'Ghost Client está disponible para 1.21 a 1.21.4 (en '+p.version+' juegas sin él)'):'Sin Ghost Client en este perfil';
+  const SUP=['1.21','1.21.1','1.21.2','1.21.3','1.21.4'];
+  const gcOk=p.loader==='fabric'&&p.ghostClient!==false&&SUP.includes(p.version);
+  const why=p.loader!=='fabric'?'el loader debe ser Fabric':p.ghostClient===false?'está desactivado en el perfil':'solo funciona en Minecraft 1.21 a 1.21.4';
+  $('#h-hint').innerHTML=gcOk?'Ghost Client activo en este perfil · en el juego: botón «Ghost Client» (menú principal/pausa), Shift derecho o Insert':'<span style="color:#fbbf24">⚠ Ghost Client NO se cargará: '+why+'.</span> <button class="btn" id="h-fix" style="margin-left:6px;padding:5px 12px">Arreglar</button>';
+  const fx=$('#h-fix');if(fx)fx.onclick=()=>patch({loader:'fabric',ghostClient:true,version:SUP.includes(p.version)?p.version:'1.21.4'});
   $('#modCtx').textContent=p.loader==='vanilla'?'Este perfil es vanilla: elige un loader para usar mods.':`Filtrando por Minecraft ${p.version} · ${p.loader}`;
   $('#pName').textContent=act?act.name:'Jugador';$('#pAcc').textContent=act?'Cuenta Microsoft conectada':'Sin cuenta conectada';
   $('#accLabel')&&0;
