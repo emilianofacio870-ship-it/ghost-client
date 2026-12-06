@@ -175,6 +175,33 @@ public class ModuleManager {
         reg(new ToggleSneak(), Items.LEATHER_BOOTS, true, false);
         reg(new AutoFirework(), Items.FIREWORK_ROCKET, false, false);
 
+        // ---- Más HUD e información ----
+        reg(ExtraHuds.speed(), Items.FEATHER, true, false);
+        reg(ExtraHuds.itemCounter(), Items.CHEST, true, false);
+        reg(ExtraHuds.itemInfo(), Items.NAME_TAG, true, false);
+        reg(ExtraHuds.playtime(), Items.CLOCK, true, false);
+        reg(ExtraHuds.systemResources(), Items.COMPARATOR, true, false);
+        reg(ExtraHuds.stopwatch(), Items.CLOCK, true, false);
+        reg(ExtraHuds.combo(), Items.GOLDEN_SWORD, true, true);
+        reg(ExtraHuds.reach(), Items.STICK, true, true);
+        reg(ExtraHuds.hitIndicator(), Items.REDSTONE, true, true);
+        reg(ExtraHuds.packs(), Items.PAINTING, true, false);
+        reg(ExtraHuds.saturation(), Items.COOKED_BEEF, true, false);
+        reg(ExtraHuds.totem(), Items.TOTEM_OF_UNDYING, true, true);
+        reg(ExtraHuds.uhc(), Items.GOLDEN_APPLE, true, true);
+        reg(new ExtraHuds.MouseStrokes(), Items.STONE_BUTTON, true, true);
+        reg(new ExtraHuds.ArmorBar(), Items.IRON_CHESTPLATE, true, true);
+        reg(new ExtraHuds.AttackIndicator(), Items.IRON_SWORD, true, true);
+        reg(new ExtraHuds.BlockIndicator(), Items.GRASS_BLOCK, true, false);
+        reg(new ExtraHuds.InventoryHud(), Items.ENDER_CHEST, true, false);
+        reg(new AutohideHud(), Items.ENDER_EYE, true, false);
+        reg(new FovChanger(), Items.SPYGLASS, true, true);
+        reg(new AutoPerspective(), Items.ELYTRA, true, false);
+        reg(new DropPrevention(), Items.DROPPER, true, false);
+        reg(new AutoText(), Items.WRITABLE_BOOK, true, false);
+        reg(new AutoGg(), Items.NAME_TAG, true, false);
+        reg(new AntiGg(), Items.BARRIER, true, false);
+
         // Posiciones iniciales escalonadas (se mueven con el editor de HUD)
         int idx = 0;
         for (Module m : all) if (m instanceof HudModule h) { h.x = 6 + (idx / 12) * 130; h.y = 6 + (idx % 12) * 15; idx++; }
@@ -194,7 +221,8 @@ public class ModuleManager {
             if (m.key >= 0 && mc.currentScreen == null) {
                 boolean d = InputUtil.isKeyPressed(h, m.key);
                 boolean was = keyState.getOrDefault(m, false);
-                if (m.isHold()) m.setEnabled(d); else if (d && !was) m.toggle();
+                if (m.isAction()) { if (d && !was) m.onKeyPress(mc); }
+                else if (m.isHold()) m.setEnabled(d); else if (d && !was) m.toggle();
                 keyState.put(m, d);
             }
             if (m.enabled && !m.locked()) m.onTick(mc);

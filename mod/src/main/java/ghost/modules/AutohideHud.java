@@ -14,10 +14,15 @@ public class AutohideHud extends Module {
 
     public static boolean hiding() { return inst != null && inst.enabled && System.currentTimeMillis() - last > inst.delay.i() * 1000L; }
 
+    private float lastHp = -1;
+
     @Override public void onTickAlways(MinecraftClient mc) {
         if (mc.player == null) return;
         var o = mc.options;
+        float hp = mc.player.getHealth();
+        boolean hurt = lastHp >= 0 && hp < lastHp;            // recibiste daño
+        lastHp = hp;
         if (mc.currentScreen != null || o.forwardKey.isPressed() || o.backKey.isPressed() || o.leftKey.isPressed() || o.rightKey.isPressed()
-            || o.jumpKey.isPressed() || o.attackKey.isPressed() || o.useKey.isPressed() || mc.player.hurtTime > 0) last = System.currentTimeMillis();
+            || o.jumpKey.isPressed() || o.attackKey.isPressed() || o.useKey.isPressed() || hurt) last = System.currentTimeMillis();
     }
 }

@@ -28,6 +28,7 @@ public class ModSettingsScreen extends Screen {
     private Hit drag;
     private int scroll, maxScroll, px, py, pw, ph, cx, cw, top, bottom;
     private boolean listening, previewing, hexFocus;
+    private Setting textFocus;
     private Setting openColor;
     private final StringBuilder hex = new StringBuilder();
 
@@ -76,6 +77,7 @@ public class ModSettingsScreen extends Screen {
                     (s.num - s.min) / (s.max - s.min), "num", s, y);
                 case SELECT -> y = selectRow(ctx, s, y);
                 case COLOR -> y = colorRow(ctx, s, y);
+                case TEXT -> y = textRow(ctx, s, y);
             }
         }
         maxScroll = Math.max(0, y + scroll - bottom);
@@ -159,6 +161,17 @@ public class ModSettingsScreen extends Screen {
         return y;
     }
 
+    private int textRow(DrawContext ctx, Setting s, int y) {
+        ctx.drawText(textRenderer, s.name, cx, y + 1, WHITE, false);
+        boolean f = textFocus == s;
+        rr(ctx, cx, y + 11, cw, 16, f ? 0xFF26263A : BAR);
+        String t = s.text + (f && (System.currentTimeMillis() / 500) % 2 == 0 ? "_" : "");
+        while (t.length() > 1 && textRenderer.getWidth(t) > cw - 10) t = t.substring(1);
+        ctx.drawText(textRenderer, t, cx + 5, y + 15, WHITE, false);
+        hits.add(new Hit(cx, y + 11, cw, 16, "text", s));
+        return y + 32;
+    }
+
     private int keyRow(DrawContext ctx, int y) {
         ctx.drawText(textRenderer, "Key", cx, y + 5, WHITE, false);
         String t = listening ? "Press a key..." : mod.key >= 0 ? InputUtil.fromKeyCode(mod.key, 0).getLocalizedText().getString() : "None";
@@ -194,6 +207,7 @@ public class ModSettingsScreen extends Screen {
     public boolean mouseClicked(double mx, double my, int b) {
         if (previewing) { previewing = false; return true; }
         hexFocus = false;
+        textFocus = null;
         for (Hit h : new ArrayList<>(hits)) {
             if (!h.in(mx, my)) continue;
             String k = h.kind();
@@ -207,6 +221,7 @@ public class ModSettingsScreen extends Screen {
                 case "hex" -> { hexFocus = true; hex.setLength(0); hex.append(String.format("%06X", ((Setting) h.obj()).color & 0xFFFFFF)); hex.setLength(0); }
                 case "preset" -> { Object[] o = (Object[]) h.obj(); Setting s = (Setting) o[0]; s.color = (s.color & 0xFF000000) | ((Integer) o[1] & 0xFFFFFF); }
                 case "key" -> listening = true;
+                case "text" -> textFocus = (Setting) h.obj();
                 case "num", "px", "py", "cr", "cg", "cb", "ca" -> { drag = h; applyDrag(mx); }
                 case "reset" -> mod.resetSettings();
                 case "preview" -> previewing = true;
@@ -239,6 +254,11 @@ public class ModSettingsScreen extends Screen {
             listening = false; Config.save();
             return true;
         }
+        if (textFocus != null) {
+            if (key == GLFW.GLFW_KEY_BACKSPACE && !textFocus.text.isEmpty()) textFocus.text = textFocus.text.substring(0, textFocus.text.length() - 1);
+            else if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_ESCAPE) { textFocus = null; Config.save(); }
+            return true;
+        }
         if (hexFocus) {
             if (key == GLFW.GLFW_KEY_BACKSPACE && hex.length() > 0) hex.setLength(hex.length() - 1);
             else if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_ESCAPE) hexFocus = false;
@@ -250,6 +270,7 @@ public class ModSettingsScreen extends Screen {
 
     @Override
     public boolean charTyped(char chr, int mods) {
+        if (textFocus != null && chr >= 32 && textFocus.text.length() < 120) { textFocus.text += chr; return true; }
         if (hexFocus && openColor != null && Character.digit(chr, 16) >= 0 && hex.length() < 6) {
             hex.append(Character.toUpperCase(chr));
             if (hex.length() == 6) { openColor.color = (openColor.color & 0xFF000000) | Integer.parseInt(hex.toString(), 16); Config.save(); }
