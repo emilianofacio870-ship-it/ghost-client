@@ -1,0 +1,108 @@
+{
+ "format": "ghost-cosmetic-model",
+ "version": 1,
+ "id": "aura_ice",
+ "cat": "aura",
+ "attach": "body",
+ "texture": {
+  "file": "m_aura_ice",
+  "w": 8,
+  "h": 1,
+  "frames": 1,
+  "fps": 6
+ },
+ "groups": [
+  {
+   "name": "particle",
+   "pivot": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "cubes": [
+    {
+     "n": "particle",
+     "from": [
+      -0.45,
+      0,
+      -0.45
+     ],
+     "to": [
+      0.45,
+      0.9,
+      0.45
+     ],
+     "o": [
+      0,
+      0.45,
+      0
+     ],
+     "r": [
+      0,
+      0,
+      0
+     ],
+     "uv": {
+      "north": [
+       0,
+       0,
+       1,
+       1
+      ],
+      "south": [
+       0,
+       0,
+       1,
+       1
+      ],
+      "east": [
+       0,
+       0,
+       1,
+       1
+      ],
+      "west": [
+       0,
+       0,
+       1,
+       1
+      ],
+      "up": [
+       0,
+       0,
+       1,
+       1
+      ],
+      "down": [
+       0,
+       0,
+       1,
+       1
+      ]
+     }
+    }
+   ],
+   "children": []
+  }
+ ],
+ "animations": [],
+ "emitter": {
+  "mode": "orbit",
+  "count": 12,
+  "size": 0.9,
+  "radius": 0.6,
+  "height": 1.9,
+  "speed": 0.8,
+  "spin": 90,
+  "colors": [
+   "#BDE8FF",
+   "#FFFFFF",
+   "#5AA8FF"
+  ]
+ }
+}
