@@ -105,9 +105,10 @@ public class ExtraHuds {
 
     private static final class Holder { long start = System.currentTimeMillis(); }
     public static TextHud stopwatch() {
-        Holder h = new Holder();
-        return new TextHud("Stopwatch", "Cronómetro: se reinicia al activar el módulo", (mc, s) -> List.of(hms(System.currentTimeMillis() - h.start))) {
-            @Override public void onEnable() { h.start = System.currentTimeMillis(); }
+        // OJO: no llamar "h" a la variable: dentro de la clase interna "h" es el campo de altura (int) heredado de HudModule
+        Holder timer = new Holder();
+        return new TextHud("Stopwatch", "Cronómetro: se reinicia al activar el módulo", (mc, s) -> List.of(hms(System.currentTimeMillis() - timer.start))) {
+            @Override public void onEnable() { timer.start = System.currentTimeMillis(); }
         };
     }
 

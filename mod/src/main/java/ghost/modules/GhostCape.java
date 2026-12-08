@@ -1,2 +1,2 @@
-// Archivo antiguo, reemplazado por Cosmetics. Se deja vacío a propósito.
+// Archivo antiguo, vacío a propósito.
 package ghost.modules;

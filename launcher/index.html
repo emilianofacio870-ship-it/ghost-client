@@ -82,6 +82,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:9px;borde
  <button class="nav" data-p="downloads"><span>⬇️</span>Descargas</button>
  <button class="nav" data-p="console"><span>🖥️</span>Consola</button>
  <button class="nav" data-p="boost"><span>⚡</span>Boost</button>
+ <button class="nav" data-p="packs"><span>🎨</span>Packs</button>
  <button class="nav" data-p="accounts" style="margin-top:auto"><span>🔑</span>Cuentas</button>
  <button class="nav" data-p="settings"><span>⚙️</span>Ajustes</button>
 </div>
@@ -174,7 +175,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:9px;borde
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],inv=api.invoke;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const TITLES={home:'Inicio',player:'Perfil y cosméticos',mods:'Mods',installs:'Perfiles de juego',downloads:'Descargas',console:'Consola / Diagnóstico',boost:'Ghost Boost',accounts:'Cuentas',settings:'Ajustes'};
+const TITLES={home:'Inicio',player:'Perfil y cosméticos',mods:'Mods',installs:'Perfiles de juego',downloads:'Descargas',console:'Consola / Diagnóstico',boost:'Ghost Boost',packs:'Packs de recursos',accounts:'Cuentas',settings:'Ajustes'};
 let S={profiles:[],active:null,versions:[],accounts:[]},editing=null,offset=0,pending=[],launching=false,skinData=null;
 const cur=()=>S.profiles.find(p=>p.id===S.active);
 const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
@@ -188,7 +189,7 @@ function setPage(p){
   $$('.page').forEach(e=>e.classList.toggle('hide',e.id!=='pg-'+(p==='installs'?'installs':p)));
   $$('#side .nav').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
   $('#title').textContent=TITLES[p];$('#topPlay').classList.toggle('hide',p==='home');
-  if(p==='mods')loadInstalled();if(p==='accounts')loadAccounts();if(p==='downloads')renderDownloads();if(p==='console')renderConsole();if(p==='boost'&&window.boostOpen)boostOpen();if(p==='player')loadPlayerMods();
+  if(p==='mods')loadInstalled();if(p==='accounts')loadAccounts();if(p==='downloads')renderDownloads();if(p==='console')renderConsole();if(p==='boost'&&window.boostOpen)boostOpen();if(p==='packs'&&window.packsOpen)packsOpen();if(p==='player')loadPlayerMods();
 }
 $$('#side .nav').forEach(b=>b.onclick=()=>setPage(b.dataset.p));
 
@@ -404,4 +405,4 @@ $('#showWelcome').onclick=()=>startOnboarding(true);
   $('#pf-version').innerHTML=S.versions.map(v=>`<option>${v}</option>`).join('');
   await refresh();fillForm(null);renderCosm();loadNews();await loadSkin();requestAnimationFrame(loop);await startOnboarding();
 })();
-</script><script src="cosmetics/catalog.js"></script><script src="ui-boost.js"></script><script src="ui-share.js"></script><script src="ui-cosmetics.js"></script><script src="ui-diag.js"></script></body></html>
+</script><script src="cosmetics/catalog.js"></script><script src="ui-boost.js"></script><script src="ui-share.js"></script><script src="ui-cosmetics.js"></script><script src="ui-diag.js"></script><script src="ui-packs.js"></script></body></html>
