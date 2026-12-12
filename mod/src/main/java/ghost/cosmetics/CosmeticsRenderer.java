@@ -32,7 +32,7 @@ public class CosmeticsRenderer {
     private static class Particle { double x, y, z, vx, vy, vz, life, max, size; }
 
     private static class State {
-        float back, side, lift;
+        float back, side, lift, wing = 1f;
         Vec3d pet;
         boolean wasGround = true, air;
         double speed, walkTimer;
@@ -80,6 +80,8 @@ public class CosmeticsRenderer {
             if (first && !(cat.equals("cape") && opt.firstPerson.on)) continue;
             Catalog.Item it = Catalog.get(cat, s.id);
             if (it == null) continue;
+            GcmModel gm = (it.model == null || !opt.models.on) ? null : GcmModel.get(it.model);
+            if (gm != null && !cat.equals("cape") && !cat.equals("aura") && !cat.equals("particles")) { model(c, gm, it, s, cat); continue; }   // modelo 3D; si no hay, sigue el dibujo clásico
             Identifier tex = Catalog.texture(it);
             if (tex == null) continue;
             VertexConsumer vc = vcp.getBuffer(RenderLayer.getEntityTranslucent(tex));
@@ -96,6 +98,75 @@ public class CosmeticsRenderer {
             }
         }
         st.wasGround = !st.air;
+    }
+
+    // ------------------------------------------------------------------ modelos 3D (.gcm.json)
+    private static final float[] FACE_SHADE = {0.92f, 0.82f, 0.78f, 0.78f, 1.0f, 0.62f};
+
+    private static void acc(Map<String, double[]> m, String k, double[] v) {
+        double[] a = m.computeIfAbsent(k, x -> new double[3]);
+        a[0] += v[0]; a[1] += v[1]; a[2] += v[2];
+    }
+
+    /** Dibuja un cosmético de cubos. Alas: se pliegan al agacharse y aletean en el aire. Mascota: flota a tu lado. */
+    private static void model(Ctx c, GcmModel m, Catalog.Item it, Equipment.Slot s, String cat) {
+        Identifier tex = Identifier.of("ghostclient", "textures/cosmetics/" + m.textureFile + ".png");
+        VertexConsumer vc = c.vcp.getBuffer(RenderLayer.getEntityTranslucent(tex));
+        State st = c.st;
+        boolean flying = st.air || Compat.gliding(c.pl);
+        if (cat.equals("wings")) st.wing += ((c.sneak ? 0f : 1f) - st.wing) * (1f - (float) Math.exp(-c.dt * 5f));
+        Map<String, double[]> rotAdd = new HashMap<>(), posAdd = new HashMap<>();
+        double[] tmp = new double[3];
+        double time = c.time * s.speed;
+        for (GcmModel.Anim a : m.anims) {
+            double t;
+            if (a.driver.equals("open")) { if (!cat.equals("wings")) continue; t = st.wing * a.len; }
+            else if (cat.equals("wings") && !flying) t = 0;
+            else t = a.loop ? time % a.len : Math.min(time, a.len);
+            for (Map.Entry<String, double[][]> e : a.rot.entrySet()) { GcmModel.sample(e.getValue(), t, tmp); acc(rotAdd, e.getKey(), tmp); }
+            for (Map.Entry<String, double[][]> e : a.pos.entrySet()) { GcmModel.sample(e.getValue(), t, tmp); acc(posAdd, e.getKey(), tmp); }
+        }
+        Vec3d o, x, y = c.up, z = c.f.multiply(-1);
+        double yOff = 0;
+        switch (m.attach) {
+            case "head" -> { o = c.head; x = c.rh; y = c.uh; z = c.fh.multiply(-1); yOff = 24; }
+            case "pet" -> { o = c.pos.add(c.r.multiply(0.85)).add(0, 1.15 + 0.06 * Math.sin(c.time * 2.2 * s.speed), 0).add(c.f.multiply(0.15)); x = c.r; }
+            default -> { o = c.sneak ? c.pos.add(0, -0.1, 0).subtract(c.f.multiply(0.1)) : c.pos; x = c.r; }
+        }
+        int fr = (s.anim && m.frames > 1) ? (int) Math.floor(c.time * m.fps * s.speed) % m.frames : 0;
+        if (fr < 0) fr += m.frames;
+        double vOff = fr * (double) m.texH, sheetH = (double) m.texH * m.frames;
+        model(c, vc, m.groups, new ArrayList<>(), rotAdd, posAdd, o, x, y, z, yOff, s.size, m.texW, sheetH, vOff, rgba(it, s));
+    }
+
+    private static void model(Ctx c, VertexConsumer vc, List<GcmModel.Group> gs, List<double[][]> chain, Map<String, double[]> rotAdd, Map<String, double[]> posAdd,
+                              Vec3d o, Vec3d x, Vec3d y, Vec3d z, double yOff, double size, double tw, double th, double vOff, int[] col) {
+        for (GcmModel.Group g : gs) {
+            double[] ra = rotAdd.get(g.name), pa = posAdd.get(g.name);
+            double[] rot = {g.rot[0] + (ra == null ? 0 : ra[0]), g.rot[1] + (ra == null ? 0 : ra[1]), g.rot[2] + (ra == null ? 0 : ra[2])};
+            double[] pos = pa == null ? new double[3] : pa;
+            List<double[][]> ch = new ArrayList<>(); ch.add(new double[][]{g.pivot, rot, pos}); ch.addAll(chain);   // de dentro hacia fuera
+            for (GcmModel.Cube cu : g.cubes) {
+                for (int f = 0; f < 6; f++) {
+                    double[][] q = GcmModel.corners(cu.from, cu.to, f);
+                    for (double[] p : q) {
+                        GcmModel.rotate(p, cu.o, cu.r);
+                        for (double[][] e : ch) { GcmModel.rotate(p, e[0], e[1]); p[0] += e[2][0]; p[1] += e[2][1]; p[2] += e[2][2]; }
+                    }
+                    double[] uv = cu.uv[f];
+                    float u1 = (float) ((uv[0] + 0.05) / tw), v1 = (float) ((uv[1] + vOff + 0.05) / th), u2 = (float) ((uv[2] - 0.05) / tw), v2 = (float) ((uv[3] + vOff - 0.05) / th);
+                    float sh = FACE_SHADE[f]; int r = Math.round(col[0] * sh), gg = Math.round(col[1] * sh), b = Math.round(col[2] * sh);
+                    float[][] t = {{u1, v1}, {u2, v1}, {u2, v2}, {u1, v2}};
+                    for (int i = 0; i < 4; i++) {
+                        double lx = q[i][0] / 16.0 * size, ly = (q[i][1] - yOff) / 16.0 * size, lz = q[i][2] / 16.0 * size;
+                        double wx = o.x + x.x * lx + y.x * ly + z.x * lz, wy = o.y + x.y * lx + y.y * ly + z.y * lz, wz = o.z + x.z * lx + y.z * ly + z.z * lz;
+                        vc.vertex(c.m, (float) (wx - c.cam.x), (float) (wy - c.cam.y), (float) (wz - c.cam.z)).color(r, gg, b, col[3]).texture(t[i][0], t[i][1])
+                            .overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0f, 1f, 0f);
+                    }
+                }
+            }
+            model(c, vc, g.kids, ch, rotAdd, posAdd, o, x, y, z, yOff, size, tw, th, vOff, col);
+        }
     }
 
     // ------------------------------------------------------------------ física compartida

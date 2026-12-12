@@ -10,6 +10,8 @@ cosm.cape = 'none'; // el preview propio de este archivo reemplaza al del index
 
 const imgs = {}, tmp = document.createElement('canvas'), tctx = tmp.getContext('2d');
 const find = (cat, id) => ITEMS.find(i => i.cat === cat && i.id === id);
+const thumbs = {};
+const getThumb = (it) => { const k = it.cat + ':' + it.id; if (!thumbs[k]) { const im = new Image(); im.src = 'cosmetics/' + it.thumb; thumbs[k] = im; } return thumbs[k]; };
 const getImg = (it) => { const k = it.cat + ':' + it.id; if (!imgs[k]) { const im = new Image(); im.src = it.dataUrl || ('cosmetics/textures/' + it.tex + '.png'); imgs[k] = im; } return imgs[k]; };
 
 // ---------- dibujo de un fotograma (con tinte) ----------
@@ -145,6 +147,7 @@ function renderParams() {
 function renderOutfits() { $('#cx-outfits').innerHTML = outfits.map((o, i) => `<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><b>${esc(o.name)}</b><div class="row"><button class="btn g" data-a="use" data-i="${i}">Aplicar</button><button class="btn r" data-a="del" data-i="${i}">Borrar</button></div></div>`).join('') || '<div class="dim">Aún no has guardado atuendos.</div>'; }
 function equip(cat, it) { if (!it) delete eq[cat]; else eq[cat] = { id: it.id, c1: it.c1, c2: it.c2, ...DEF }; save(); mount(); renderTabs(); renderGrid(); renderParams(); }
 function cardAnim(ms) { document.querySelectorAll('#cx-grid canvas[data-k]').forEach(cv => { if (!cv.offsetParent) return; const it = find(tab, cv.dataset.k); if (!it) return; const c = cv.getContext('2d'); c.clearRect(0, 0, 64, 64);
+  if (it.thumb) { const th = getThumb(it); if (th.complete && th.naturalWidth) c.drawImage(th, 0, 0, 64, 64); return; }   // miniatura del modelo 3D
   const r = it.cols * 100 / (it.rows * 160) , aspect = (getImg(it).naturalWidth / it.cols) / (getImg(it).naturalHeight / it.rows || 1) || 1, w = aspect >= 1 ? 64 : 64 * aspect, h = aspect >= 1 ? 64 / aspect : 64;
   draw(c, it, { ...DEF, c1: it.c1, c2: it.c2, ...(eq[tab] && eq[tab].id === it.id ? eq[tab] : {}) }, ms / 1000, (64 - w) / 2, (64 - h) / 2, w, h); });
   const g = document.querySelector('#cx-grid .cxc canvas:not([data-k])'); if (g && g.offsetParent) { const c = g.getContext('2d'); c.clearRect(0, 0, 64, 64); c.strokeStyle = '#6b6b8a'; c.lineWidth = 3; c.beginPath(); c.arc(32, 32, 18, 0, 7); c.moveTo(20, 44); c.lineTo(44, 20); c.stroke(); }

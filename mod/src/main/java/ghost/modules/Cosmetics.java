@@ -14,6 +14,7 @@ public class Cosmetics extends Module {
     public final Setting sync = bool("Sync with Ghost server", true);
     public final Setting firstPerson = bool("Show cape in first person", false);
     public final Setting maxDist = num("Max distance", 48, 8, 96, 1);
+    public final Setting models = bool("3D models (off = classic look)", true);
     public final Setting capes = bool("Capes", true);
     public final Setting masks = bool("Masks", true);
     public final Setting head = bool("Head items", true);

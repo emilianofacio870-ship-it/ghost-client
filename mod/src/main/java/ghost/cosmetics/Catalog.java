@@ -23,7 +23,7 @@ import java.util.stream.Stream;
 /** Catálogo de cosméticos: los incluidos en el mod + los que el usuario añade en config/ghostclient/cosmetics (sin recompilar). */
 public class Catalog {
     public static class Item {
-        public String id, name, cat, tex, rarity, desc, shape, fx;
+        public String id, name, cat, tex, rarity, desc, shape, fx, model;
         public int cols = 1, rows = 1;
         public double fps = 8;
         public boolean tint;
