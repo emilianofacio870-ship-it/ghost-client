@@ -201,6 +201,14 @@ public class ModuleManager {
         reg(new AutoText(), Items.WRITABLE_BOOK, true, false);
         reg(new AutoGg(), Items.NAME_TAG, true, false);
         reg(new AntiGg(), Items.BARRIER, true, false);
+        reg(MoreHuds.tps(), Items.CLOCK, true, false);
+        reg(MoreHuds.tntTimer(), Items.TNT, true, false);
+        reg(MoreHuds.teamTracker(), Items.PLAYER_HEAD, true, false);
+        reg(new MoreHuds.Waypoints(), Items.COMPASS, true, false);
+        reg(new Subtitles(), Items.NOTE_BLOCK, true, false);
+        reg(new UiScaling(), Items.SPYGLASS, true, false);
+        reg(new ToastControl(), Items.BELL, true, false);
+        reg(new WeatherChanger(), Items.WATER_BUCKET, true, false);
 
         // Posiciones iniciales escalonadas (se mueven con el editor de HUD)
         int idx = 0;

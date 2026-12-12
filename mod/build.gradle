@@ -18,13 +18,28 @@ dependencies {
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 }
 
+def javaVer = (project.findProperty('java_version') ?: '21').toString().toInteger()
+
 tasks.withType(JavaCompile).configureEach {
-    it.options.release = 21
+    it.options.release = javaVer
     it.options.encoding = 'UTF-8'
 }
 
 java {
     withSourcesJar()
-    sourceCompatibility = JavaVersion.VERSION_21
-    targetCompatibility = JavaVersion.VERSION_21
+    sourceCompatibility = JavaVersion.toVersion(javaVer)
+    targetCompatibility = JavaVersion.toVersion(javaVer)
+}
+
+// Sustituye marcadores en fabric.mod.json y en el .mixins.json (por defecto: 1.21.x con Java 21, como siempre)
+processResources {
+    def mcDep = (project.findProperty('minecraft_dep') ?: '~1.21').toString()
+    inputs.property 'mcDep', mcDep
+    inputs.property 'javaVer', javaVer
+    inputs.property 'modVersion', project.version.toString()
+    filesMatching(['fabric.mod.json', '*.mixins.json']) {
+        filter { String line ->
+            line.replace('@MC_DEP@', mcDep).replace('@JAVA_DEP@', '>=' + javaVer).replace('@MIXIN_JAVA@', 'JAVA_' + javaVer).replace('@VERSION@', project.version.toString())
+        }
+    }
 }

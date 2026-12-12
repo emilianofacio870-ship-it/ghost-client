@@ -188,7 +188,7 @@ const H = {
     return { server: /^https?:\/\//.test(server) ? server : "" };
   },
 
-  launch: async (a, sender) => launch(a.profileId, sender),
+  launch: async (a, sender) => launch(a.profileId, sender, a.server),
   "history:list": async () => store.load().history
 };
 
@@ -196,6 +196,7 @@ Object.assign(H, require("./boost").handlers);
 Object.assign(H, require("./share").handlers);
 Object.assign(H, require("./diag").handlers);
 Object.assign(H, require("./packs").handlers);
+Object.assign(H, require("./servers").handlers);
 
 for (const [ch, fn] of Object.entries(H)) {
   ipcMain.handle(ch, async (e, a) => {

@@ -17,7 +17,7 @@ async function versionMeta(id) {
   return getJson(v.url);
 }
 
-async function launch(profileId, sender) {
+async function launch(profileId, sender, server) {
   const s = store.load();
   const p = s.profiles.find(x => x.id === profileId);
   if (!p) throw new Error("Perfil no encontrado");
@@ -45,6 +45,8 @@ async function launch(profileId, sender) {
     window: { width: p.width, height: p.height, fullscreen: p.fullscreen }
   };
   if (p.jvmArgs.trim()) opts.customArgs = p.jvmArgs.trim().split(/\s+/);
+  const join = server ? require("./serverscore").joinArgs(p.version, server) : [];
+  if (join.length) { opts.customLaunchArgs = join; send("Conectando a " + server + " al iniciar..."); }
 
   const entry = { profile: p.name, version: p.version, loader: p.loader, account: acc.name, start: Date.now(), end: null, code: null };
   s.history.unshift(entry);

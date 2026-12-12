@@ -1,7 +1,7 @@
 {
   "required": false,
   "package": "ghost.mixin",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "@MIXIN_JAVA@",
   "client": [
     "InGameHudMixin",
     "PlayerListHudMixin"

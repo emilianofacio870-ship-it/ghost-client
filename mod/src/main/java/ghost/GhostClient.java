@@ -46,6 +46,7 @@ public class GhostClient implements ClientModInitializer {
         });
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            ScreenHooks.tick(mc);
             while (guiKey.wasPressed()) mc.setScreen(new ModMenuScreen());
             // Respaldo: Shift derecho o Insert abren el menú aunque la tecla configurada esté en conflicto
             long mh = mc.getWindow().getHandle();
