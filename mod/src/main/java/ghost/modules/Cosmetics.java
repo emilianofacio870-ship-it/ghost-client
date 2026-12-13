@@ -39,14 +39,29 @@ public class Cosmetics extends Module {
         boolean want = enabled && hideVanilla.on && showMine.on && capes.on && LocalCosmetics.mine.slots.containsKey("cape");
         if (want && !vanillaHidden) {
             vanillaWas = mc.options.isPlayerModelPartEnabled(PlayerModelPart.CAPE);
-            if (vanillaWas) mc.options.setPlayerModelPart(PlayerModelPart.CAPE, false);
+            if (vanillaWas) setCapePart(mc, false);
             vanillaHidden = true;
         } else if (!want && vanillaHidden) restoreVanillaCape(mc);
     }
 
+    /** Muestra u oculta la capa oficial. En 1.21.1 ese método de Minecraft es privado y en 1.21.3+ es público,
+     *  así que se busca por el tipo de sus parámetros (PlayerModelPart, boolean), sin depender del nombre ni de la versión. */
+    private static void setCapePart(MinecraftClient mc, boolean on) {
+        try {
+            for (java.lang.reflect.Method m : mc.options.getClass().getDeclaredMethods()) {
+                Class<?>[] p = m.getParameterTypes();
+                if (p.length == 2 && p[0] == PlayerModelPart.class && p[1] == boolean.class) {
+                    m.setAccessible(true);
+                    m.invoke(mc.options, PlayerModelPart.CAPE, on);
+                    return;
+                }
+            }
+        } catch (Exception ignored) { /* si falla, la capa oficial simplemente no se oculta */ }
+    }
+
     public void restoreVanillaCape(MinecraftClient mc) {
         if (!vanillaHidden) return;
-        if (vanillaWas && mc != null && mc.options != null) mc.options.setPlayerModelPart(PlayerModelPart.CAPE, true);
+        if (vanillaWas && mc != null && mc.options != null) setCapePart(mc, true);
         vanillaHidden = false;
     }
 
