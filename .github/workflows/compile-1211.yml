@@ -1,0 +1,52 @@
+name: Compilar 1.21.1 (muestra los errores)
+
+# Se ejecuta SOLO al subir cambios del mod (push) o a mano: Actions > este flujo > Run workflow.
+# Al terminar, abre la ejecución: el resultado aparece en la pestaña "Summary", sin descargar nada.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "mod/**"
+      - ".github/workflows/compile-1211.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.12" }
+      - name: Compilar para 1.21.1
+        shell: bash
+        run: |
+          cd mod
+          set +e
+          gradle build --no-daemon -Pminecraft_version=1.21.1 -Pyarn_mappings=1.21.1+build.3 -Pfabric_version=0.116.1+1.21.1 > ../full.log 2>&1
+          echo $? > ../code.txt
+          exit 0
+      - name: Mostrar resultado
+        shell: bash
+        run: |
+          CODE=$(cat code.txt)
+          {
+            echo "## Compilación de Minecraft 1.21.1"
+            if [ "$CODE" = "0" ]; then
+              echo "### ✅ COMPILA BIEN"
+              ls mod/build/libs | grep -v sources | grep -v dev || true
+            else
+              echo "### ❌ FALLA: manda una captura de esta pantalla"
+              echo '```'
+              grep -A2 "error:" full.log | sed 's#/home/runner/work/[^/]*/[^/]*/mod/src/main/java/##' | head -120
+              grep -A8 "What went wrong" full.log | head -20
+              echo '```'
+            fi
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: log-1.21.1
+          path: |
+            full.log
+            mod/build/libs/*.jar

@@ -54,6 +54,11 @@ async function launch(profileId, sender, server) {
   store.save();
 
   const l = new Client();
+  let dlLast = {}, dlSum = 0, dlT0 = Date.now();
+  l.on("download-status", e => {
+    const cur = Number(e.current) || 0, prev = dlLast[e.name] || 0; if (cur >= prev) dlSum += cur - prev; dlLast[e.name] = cur;
+    const now = Date.now(); if (now - dlT0 >= 1000) { sender.send("speed", { mbs: dlSum / 1048576 / ((now - dlT0) / 1000) }); dlSum = 0; dlT0 = now; }
+  });
   l.on("progress", e => sender.send("status", { text: `Descargando ${e.type}`, pct: Math.round((e.task / e.total) * 100) }));
   l.on("debug", m => sender.send("log", String(m)));
   l.on("data", m => sender.send("log", String(m)));
